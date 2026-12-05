@@ -28,16 +28,25 @@ import org.grovealliance.core.viewmodel.groveViewModel
  * [onFormChanged], when set, receives the form's [ConsentFormState] whenever the signer changes a
  * response, for example to offer sharing the form once it is complete. It is no longer called once
  * the screen leaves the composition.
+ *
+ * [form], when set, is shown instead of the configured document, signed with its own button.
  */
 @Composable
 fun ConsentScreen(
     onConsent: suspend (ConsentResponses) -> Unit,
     onFormChanged: ((ConsentFormState) -> Unit)? = null,
+    form: ConsentForm? = null,
 ) {
-    val viewModel = groveViewModel<ConsentViewModel>()
+    val viewModel = groveViewModel<ConsentViewModel>(
+        key = form?.let { "${ConsentViewModel.FORM_KEY_PREFIX}${it.markdown.hashCode()}" },
+    )
     val layout = viewModel.layout
     val currentOnConsent by rememberUpdatedState(onConsent)
     layout.Content(modifier = Modifier.fillMaxSize())
+
+    LaunchedEffect(form) {
+        layout.actionSink.push(ConsentAction.FormUpdated(form = form))
+    }
 
     LaunchedEffect(onConsent) {
         layout.actionSink.push(ConsentAction.OnConsentGivenCallbackUpdated(currentOnConsent))

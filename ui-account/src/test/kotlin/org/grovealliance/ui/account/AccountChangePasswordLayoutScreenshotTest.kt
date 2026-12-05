@@ -29,6 +29,7 @@ class AccountChangePasswordLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = null,
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
             icon = ImageResource(Icons.Default.Lock),
+            currentPassword = null,
         )
 
         screenshot {
@@ -46,6 +47,30 @@ class AccountChangePasswordLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = StringResource("Passwords do not match."),
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
             icon = ImageResource(Icons.Default.Lock),
+            currentPassword = null,
+        )
+
+        screenshot {
+            layout.Content(modifier = Modifier.fillMaxSize())
+        }
+    }
+
+    @Test
+    fun `AccountChangePasswordLayout with current password screenshot`() {
+        val layout = AccountChangePasswordLayout(
+            newPassword = "hunter22",
+            confirmPassword = "hunter22",
+            onNewPasswordChange = {},
+            onConfirmPasswordChange = {},
+            validationMessage = null,
+            saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            icon = ImageResource(Icons.Default.Lock),
+            currentPassword = CurrentPasswordField(
+                label = StringResource("Current Password"),
+                value = "password",
+                onValueChange = {},
+                validationMessage = null,
+            ),
         )
 
         screenshot {

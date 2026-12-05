@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -147,7 +148,7 @@ interface BottomSheetComposableContent : ComposableContent {
             contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom) },
         ) {
             Box(
-                modifier = containerModifier()
+                modifier = containerModifier().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
             ) {
                 Content(Modifier)
                 LocalBottomSheetCoveringContent.current?.Content()

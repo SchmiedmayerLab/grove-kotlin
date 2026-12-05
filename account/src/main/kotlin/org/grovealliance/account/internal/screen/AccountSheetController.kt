@@ -11,6 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Lock
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import org.grovealliance.account.Account
@@ -18,41 +21,36 @@ import org.grovealliance.account.AccountDetails
 import org.grovealliance.account.AccountKey
 import org.grovealliance.account.AccountKeyCategory
 import org.grovealliance.account.AccountKeys
-import org.grovealliance.account.AccountModifications
 import org.grovealliance.account.AccountService
 import org.grovealliance.account.AnyAccountKey
-import org.grovealliance.account.PasswordKey
-import org.grovealliance.account.fieldValidationRules
 import org.grovealliance.account.isAnonymousUser
 import org.grovealliance.account.isHiddenCredential
 import org.grovealliance.core.coroutines.CoroutinesLauncher
 import org.grovealliance.resources.Strings
-import org.grovealliance.ui.AsyncTextButton
 import org.grovealliance.ui.ImageResource
 import org.grovealliance.ui.MutableGroveScaffoldState
 import org.grovealliance.ui.StringResource
-import org.grovealliance.ui.account.AccountChangePasswordLayout
 import org.grovealliance.ui.account.AccountOverviewItem
 import org.grovealliance.ui.account.AccountSectionOverviewLayout
 import org.grovealliance.ui.account.AnyAccountOverviewItem
 import org.grovealliance.ui.account.StringDataDisplay
 import org.grovealliance.ui.groveAppBar
 import org.grovealliance.ui.groveSection
-import org.grovealliance.ui.showErrorToast
 
 /**
  * Single entry-point for all account-related bottom sheets.
  *
- * Accepts an [AccountSheetRequest] sealed type and returns the matching [AccountSheet].
+ * Accepts an [AccountSheetRequest] sealed type and returns the matching [AccountSheet]. Screens
+ * opened from within a sheet, such as editing the name from the name overview, are pushed onto
+ * that sheet's pages rather than opened as another sheet.
  */
 internal class AccountSheetController(
     private val account: Account,
     private val accountService: AccountService,
     private val signUpSheetController: AccountSignUpSheetController,
-    private val editKeySheetController: AccountKeyEditSheetController,
+    private val editKeyPageController: AccountKeyEditPageController,
+    private val changePasswordPageController: AccountChangePasswordPageController,
 ) {
-    private val config = accountService.configuration
-    private val changePasswordState = MutableStateFlow(ChangePasswordFormState())
 
     /**
      * Returns a fully configured [AccountSheet] for the given [request].
@@ -63,130 +61,157 @@ internal class AccountSheetController(
     fun getSheet(
         request: AccountSheetRequest,
         coroutinesLauncher: CoroutinesLauncher,
-    ): AccountSheet = when (request) {
-        is AccountSheetRequest.SignUp -> signUpSheetController.buildSheet(request, coroutinesLauncher)
-        is AccountSheetRequest.EditKey -> editKeySheetController.buildSheet(request, coroutinesLauncher)
-        is AccountSheetRequest.NameOverview -> buildNameOverviewSheet(request, coroutinesLauncher)
-        is AccountSheetRequest.SecurityOverview -> buildSecurityOverviewSheet(request, coroutinesLauncher)
-        is AccountSheetRequest.ChangePassword -> buildChangePasswordSheet(request, coroutinesLauncher)
+    ): AccountSheet {
+        if (request is AccountSheetRequest.SignUp) {
+            return signUpSheetController.buildSheet(request, coroutinesLauncher)
+        }
+        val navigation = SheetNavigation(
+            scaffoldState = MutableGroveScaffoldState(coroutinesLauncher = coroutinesLauncher),
+            onClose = { request.onEvent(AccountSheetEvent.Dismissed) },
+            onFinished = { request.onEvent(AccountSheetEvent.Success) },
+        )
+        when (request) {
+            is AccountSheetRequest.EditKey -> pushEditKey(
+                key = request.key,
+                currentValue = request.currentValue,
+                navigation = navigation,
+            )
+            is AccountSheetRequest.NameOverview -> navigation.push(
+                title = request.title,
+                page = buildNameOverviewPage(navigation = navigation),
+            )
+            is AccountSheetRequest.SecurityOverview -> navigation.push(
+                title = StringResource(Strings.account_overview_sign_in_security),
+                page = buildSecurityOverviewPage(navigation = navigation),
+            )
+            is AccountSheetRequest.ChangePassword -> pushChangePassword(navigation = navigation)
+            is AccountSheetRequest.SignUp -> Unit
+        }
+        return AccountSheet(
+            scaffoldState = navigation.scaffoldState,
+            pages = navigation.pages,
+            onBack = navigation::pop,
+            onDismiss = { request.onEvent(AccountSheetEvent.Dismissed) },
+        )
     }
 
-    private fun buildNameOverviewSheet(
-        request: AccountSheetRequest.NameOverview,
-        coroutinesLauncher: CoroutinesLauncher,
-    ): AccountSheet {
-        val scaffoldState = MutableGroveScaffoldState(
-            coroutinesLauncher = coroutinesLauncher,
-            appBar = groveAppBar {
-                title(request.title)
-                close { request.onEvent(AccountSheetEvent.Dismissed) }
-            },
+    private fun pushEditKey(
+        key: AnyAccountKey,
+        currentValue: Any,
+        navigation: SheetNavigation,
+    ) {
+        navigation.push(
+            title = editKeyPageController.title(key = key),
+            page = editKeyPageController.buildPage(
+                key = key,
+                currentValue = currentValue,
+                scaffoldState = navigation.scaffoldState,
+                onSaved = navigation::finish,
+            ),
         )
+    }
 
-        val layout = MutableStateFlow(
+    private fun pushChangePassword(navigation: SheetNavigation) {
+        navigation.push(
+            title = changePasswordPageController.title,
+            page = changePasswordPageController.buildPage(
+                scaffoldState = navigation.scaffoldState,
+                onSaved = navigation::finish,
+            ),
+        )
+    }
+
+    private fun buildNameOverviewPage(navigation: SheetNavigation) = AccountSheet.Page(
+        key = NAME_SECTION_KEY,
+        layout = account.details.map { details ->
             AccountSectionOverviewLayout(
                 section = groveSection(key = NAME_SECTION_KEY) {
                     card(key = "items") {
-                        buildNameItems(scaffoldState, coroutinesLauncher).forEachIndexed { index, item ->
+                        nameItems(details = details, navigation = navigation).forEachIndexed { index, item ->
                             row(key = "$index", content = item)
                         }
                     }
                 },
                 icon = ImageResource(Icons.Default.AccountCircle),
             )
-        )
-
-        return AccountSheet(
-            scaffoldState = scaffoldState,
-            layout = layout,
-            onDismiss = { request.onEvent(AccountSheetEvent.Dismissed) },
-        )
-    }
-
-    private fun buildNameItems(
-        scaffoldState: MutableGroveScaffoldState,
-        coroutinesLauncher: CoroutinesLauncher,
-    ): List<AnyAccountOverviewItem> = buildList {
-        // All .name category keys with an entry composable.
-        account.configuration
-            .all()
-            .forEach { key ->
-                if (key.category == AccountKeyCategory.Name && key.entry != null) {
-                    add(buildNameKeyRow(key, scaffoldState, coroutinesLauncher))
-                }
-            }
-
-        // userId is the only credential shown in the name overview
-        val details = account.details.value
-        if (details != null && !details.isAnonymousUser) {
-            val userIdEntry = account.configuration[AccountKeys.userId::class]
-            if (userIdEntry != null) {
-                add(buildNameKeyRow(AccountKeys.userId, scaffoldState, coroutinesLauncher))
-            }
-        }
-    }
-
-    private fun buildNameKeyRow(
-        key: AnyAccountKey,
-        scaffoldState: MutableGroveScaffoldState,
-        coroutinesLauncher: CoroutinesLauncher,
-    ) = AccountOverviewItem(
-        title = accountService.displayName(key),
-        valueDisplay = StringDataDisplay(),
-        value = "",
-        leadingImage = null,
-        showArrow = true,
-        onClick = {
-            val nested = getSheet(
-                request = AccountSheetRequest.EditKey(
-                    key = key,
-                    currentValue = account.details.value?.getAnyOrNull(key::class) ?: key.initialValue.value,
-                    onEvent = { scaffoldState.dismissBottomSheet() },
-                ),
-                coroutinesLauncher = coroutinesLauncher,
-            )
-            scaffoldState.showBottomSheet(nested)
         },
     )
 
-    private fun buildSecurityOverviewSheet(
-        request: AccountSheetRequest.SecurityOverview,
-        coroutinesLauncher: CoroutinesLauncher,
-    ): AccountSheet {
-        val scaffoldState = MutableGroveScaffoldState(
-            coroutinesLauncher = coroutinesLauncher,
-            appBar = groveAppBar {
-                title(Strings.account_overview_sign_in_security)
-                close { request.onEvent(AccountSheetEvent.Dismissed) }
-            },
-        )
+    private fun nameItems(
+        details: AccountDetails?,
+        navigation: SheetNavigation,
+    ): List<AnyAccountOverviewItem> = buildList {
+        val nameKeys = account.configuration
+            .all()
+            .filter { key -> key.category == AccountKeyCategory.Name && key.entry != null }
+        // userId is the only credential shown in the name overview
+        val userIdKeys = if (details != null && !details.isAnonymousUser && account.configuration[AccountKeys.userId::class] != null) {
+            listOf(AccountKeys.userId)
+        } else {
+            emptyList()
+        }
+        (nameKeys + userIdKeys).forEach { key ->
+            @Suppress("UNCHECKED_CAST")
+            add(valueRow(key = key as AccountKey<Any>, details = details, navigation = navigation))
+        }
+    }
 
-        val layout = MutableStateFlow(
+    private fun <V : Any> valueRow(
+        key: AccountKey<V>,
+        details: AccountDetails?,
+        navigation: SheetNavigation,
+    ): AnyAccountOverviewItem {
+        @Suppress("UNCHECKED_CAST")
+        val currentValue = details?.getAnyOrNull(key::class) as? V
+        val onClick = {
+            pushEditKey(
+                key = key,
+                currentValue = currentValue ?: key.initialValue.value,
+                navigation = navigation,
+            )
+        }
+        val display = key.display
+        return if (display != null && currentValue != null) {
+            AccountOverviewItem(
+                title = accountService.displayName(key),
+                valueDisplay = display,
+                value = currentValue,
+                leadingImage = null,
+                showArrow = true,
+                onClick = onClick,
+            )
+        } else {
+            emptyValueRow(
+                title = accountService.displayName(key),
+                onClick = onClick,
+            )
+        }
+    }
+
+    private fun buildSecurityOverviewPage(navigation: SheetNavigation) = AccountSheet.Page(
+        key = SECURITY_SECTION_KEY,
+        layout = flowOf(
             AccountSectionOverviewLayout(
                 section = groveSection(key = SECURITY_SECTION_KEY) {
                     card(key = "items") {
-                        buildSecurityItems(scaffoldState, coroutinesLauncher).forEachIndexed { index, item ->
+                        securityItems(navigation = navigation).forEachIndexed { index, item ->
                             row(key = "$index", content = item)
                         }
                     }
                 },
                 icon = ImageResource(Icons.Default.Lock),
             )
-        )
+        ),
+    )
 
-        return AccountSheet(
-            scaffoldState = scaffoldState,
-            layout = layout,
-            onDismiss = { request.onEvent(AccountSheetEvent.Dismissed) },
-        )
-    }
-
-    private fun buildSecurityItems(
-        scaffoldState: MutableGroveScaffoldState,
-        coroutinesLauncher: CoroutinesLauncher,
-    ): List<AnyAccountOverviewItem> = buildList {
+    private fun securityItems(navigation: SheetNavigation): List<AnyAccountOverviewItem> = buildList {
         if (account.configuration[AccountKeys.password::class] != null) {
-            add(buildChangePasswordRow(scaffoldState, coroutinesLauncher))
+            add(
+                emptyValueRow(
+                    title = changePasswordPageController.title,
+                    onClick = { pushChangePassword(navigation = navigation) },
+                )
+            )
         }
         account.configuration
             .all()
@@ -197,143 +222,81 @@ internal class AccountSheetController(
                     !key.isHiddenCredential
             }
             .forEach { key ->
-                @Suppress("UNCHECKED_CAST")
-                add(buildCredentialRow(key as AccountKey<Any>, scaffoldState, coroutinesLauncher))
+                add(
+                    emptyValueRow(
+                        title = key.name,
+                        onClick = {
+                            pushEditKey(
+                                key = key,
+                                currentValue = key.initialValue.value,
+                                navigation = navigation,
+                            )
+                        },
+                    )
+                )
             }
     }
 
-    private fun buildChangePasswordRow(
-        scaffoldState: MutableGroveScaffoldState,
-        coroutinesLauncher: CoroutinesLauncher,
+    private fun emptyValueRow(
+        title: StringResource,
+        onClick: () -> Unit,
     ) = AccountOverviewItem(
-        title = StringResource(Strings.account_overview_change_password),
+        title = title,
         valueDisplay = StringDataDisplay(),
         value = "",
         leadingImage = null,
         showArrow = true,
-        onClick = {
-            val nested = getSheet(
-                request = AccountSheetRequest.ChangePassword(
-                    onEvent = { scaffoldState.dismissBottomSheet() },
-                ),
-                coroutinesLauncher = coroutinesLauncher,
-            )
-            scaffoldState.showBottomSheet(nested)
-        },
+        onClick = onClick,
     )
 
-    private fun buildCredentialRow(
-        key: AccountKey<Any>,
-        scaffoldState: MutableGroveScaffoldState,
-        coroutinesLauncher: CoroutinesLauncher,
-    ) = AccountOverviewItem(
-        title = key.name,
-        valueDisplay = StringDataDisplay(),
-        value = "",
-        leadingImage = null,
-        showArrow = true,
-        onClick = {
-            val nested = editKeySheetController.buildSheet(
-                request = AccountSheetRequest.EditKey(
-                    key = key,
-                    currentValue = key.initialValue.value,
-                    onEvent = { scaffoldState.dismissBottomSheet() },
-                ),
-                coroutinesLauncher = coroutinesLauncher,
-            )
-            scaffoldState.showBottomSheet(nested)
-        },
-    )
-
-    private fun buildChangePasswordSheet(
-        request: AccountSheetRequest.ChangePassword,
-        coroutinesLauncher: CoroutinesLauncher,
-    ): AccountSheet {
-        changePasswordState.update { ChangePasswordFormState() }
-
-        val scaffoldState = MutableGroveScaffoldState(
-            coroutinesLauncher = coroutinesLauncher,
-            appBar = groveAppBar {
-                title(Strings.account_overview_change_password)
-                close { request.onEvent(AccountSheetEvent.Dismissed) }
-            },
-        )
-
-        return AccountSheet(
-            scaffoldState = scaffoldState,
-            layout = changePasswordState.map { state ->
-                buildChangePasswordLayout(state, scaffoldState, request.onEvent)
-            },
-            onDismiss = { request.onEvent(AccountSheetEvent.Dismissed) },
-        )
-    }
-
-    private fun buildChangePasswordLayout(
-        state: ChangePasswordFormState,
-        scaffoldState: MutableGroveScaffoldState,
-        onEvent: (AccountSheetEvent) -> Unit,
-    ) = AccountChangePasswordLayout(
-        newPassword = state.newPassword,
-        confirmPassword = state.confirmPassword,
-        onNewPasswordChange = { value ->
-            changePasswordState.update { it.copy(newPassword = value, confirmError = null) }
-        },
-        onConfirmPasswordChange = { value ->
-            changePasswordState.update { it.copy(confirmPassword = value, confirmError = null) }
-        },
-        validationMessage = state.confirmError,
-        saveButton = AsyncTextButton(
-            title = StringResource(Strings.account_edit_save_button),
-            enabled = state.canSave,
-            action = { submitChangePassword(scaffoldState, onEvent) },
-        ),
-        icon = ImageResource(Icons.Default.Lock),
-    )
-
-    private suspend fun submitChangePassword(
-        scaffoldState: MutableGroveScaffoldState,
-        onEvent: (AccountSheetEvent) -> Unit,
+    /**
+     * The pages of one sheet, with the app bar of the page on top: a close button on the first
+     * page, a back button on every page stacked above it.
+     */
+    private class SheetNavigation(
+        val scaffoldState: MutableGroveScaffoldState,
+        private val onClose: () -> Unit,
+        private val onFinished: () -> Unit,
     ) {
-        val state = changePasswordState.value
-        val newPassword = state.newPassword
+        private val titles = mutableListOf<StringResource>()
+        private val _pages = MutableStateFlow<List<AccountSheet.Page>>(emptyList())
 
-        val ruleError = config
-            .fieldValidationRules(PasswordKey::class)
-            ?.firstNotNullOfOrNull { it.validate(newPassword)?.message }
+        val pages: StateFlow<List<AccountSheet.Page>> = _pages.asStateFlow()
 
-        if (ruleError != null) {
-            changePasswordState.update { it.copy(confirmError = ruleError) }
-            return
+        fun push(title: StringResource, page: AccountSheet.Page) {
+            titles += title
+            _pages.update { it + page }
+            showAppBar()
         }
 
-        if (newPassword != state.confirmPassword) {
-            changePasswordState.update {
-                it.copy(confirmError = StringResource(Strings.account_change_password_no_match))
+        fun pop() {
+            if (titles.size <= 1) {
+                onClose()
+                return
             }
-            return
+            titles.removeAt(titles.lastIndex)
+            _pages.update { it.dropLast(1) }
+            showAppBar()
         }
 
-        val modifiedDetails = AccountDetails()
-        modifiedDetails[AccountKeys.password::class] = newPassword
+        /**
+         * Leaves the page on top once its work is done: back to the page below it, or the whole
+         * sheet when it is the first.
+         */
+        fun finish() {
+            if (titles.size <= 1) onFinished() else pop()
+        }
 
-        AccountModifications(modifiedDetails = modifiedDetails)
-            .onSuccess { modifications ->
-                accountService.updateAccountDetails(modifications)
-                    .onSuccess { onEvent(AccountSheetEvent.Success) }
-                    .onFailure {
-                        scaffoldState.showErrorToast(
-                            message = StringResource(Strings.account_change_password_failed),
-                        )
-                    }
-            }
-    }
-
-    private data class ChangePasswordFormState(
-        val newPassword: String = "",
-        val confirmPassword: String = "",
-        val confirmError: StringResource? = null,
-    ) {
-        val canSave: Boolean get() = newPassword.isNotEmpty() && confirmPassword.isNotEmpty()
+        private fun showAppBar() {
+            val title = titles.last()
+            val isStacked = titles.size > 1
+            scaffoldState.setAppBar(
+                appBar = groveAppBar {
+                    title(title)
+                    if (isStacked) back { pop() } else close { onClose() }
+                },
+            )
+        }
     }
 
     private companion object {

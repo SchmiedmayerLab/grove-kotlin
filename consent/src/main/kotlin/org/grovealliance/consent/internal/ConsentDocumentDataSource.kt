@@ -19,6 +19,11 @@ import org.grovealliance.markdown.MarkdownDocument
  */
 internal interface ConsentDocumentDataSource {
     suspend fun loadDocument(): MarkdownDocument
+
+    /**
+     * Parses [markdown] in the consent document format.
+     */
+    suspend fun parse(markdown: String): MarkdownDocument
 }
 
 /**
@@ -35,9 +40,15 @@ internal class ConsentDocumentDataSourceImpl(
             is ConsentDocument.Text -> source.text
             is ConsentDocument.Asset -> context.assets.open(source.filename).bufferedReader().use { it.readText() }
         }
-        MarkdownDocument.process(
-            text = markdownText,
-            customElementNames = ConsentConstants.ELEMENT_NAMES,
-        )
+        process(markdown = markdownText)
     }
+
+    override suspend fun parse(markdown: String): MarkdownDocument = withContext(concurrency.ioDispatcher()) {
+        process(markdown = markdown)
+    }
+
+    private fun process(markdown: String) = MarkdownDocument.process(
+        text = markdown,
+        customElementNames = ConsentConstants.ELEMENT_NAMES,
+    )
 }

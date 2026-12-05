@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":storage-local"))
 
     testImplementation(project(":testing-core"))
+    testImplementation(testFixtures(project(":ui")))
     testFixturesImplementation(platform(libs.compose.bom))
     testFixturesImplementation(libs.compose.runtime)
     testFixturesImplementation(libs.bundles.ktx.coroutines)

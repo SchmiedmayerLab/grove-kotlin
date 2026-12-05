@@ -12,6 +12,7 @@ plugins {
 
 android {
     namespace = "org.grovealliance.ui"
+    testFixtures { enable = true }
 }
 
 dependencies {
@@ -22,4 +23,7 @@ dependencies {
 
     implementation(project(":foundation"))
     androidTestImplementation(project(":testing-ui"))
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.runtime)
+    testFixturesImplementation(libs.bundles.ktx.coroutines)
 }

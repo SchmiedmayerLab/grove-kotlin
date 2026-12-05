@@ -80,8 +80,8 @@ internal class AccountSignUpSheetController(
                 close { request.onEvent(AccountSheetEvent.Dismissed) }
             }
         )
-        return AccountSheet(
-            scaffoldState = scaffoldState,
+        val page = AccountSheet.Page(
+            key = SIGN_UP_PAGE_KEY,
             layout = signUpFormState.map {
                 buildSignUpLayout(
                     signUpState = it,
@@ -89,6 +89,11 @@ internal class AccountSignUpSheetController(
                     onEvent = { event -> request.onEvent(event) }
                 )
             },
+        )
+        return AccountSheet(
+            scaffoldState = scaffoldState,
+            pages = MutableStateFlow(listOf(page)),
+            onBack = {},
             onDismiss = { request.onEvent(AccountSheetEvent.Dismissed) },
             draggable = false,
         )
@@ -242,4 +247,8 @@ internal class AccountSignUpSheetController(
     private data class SignUpFormState(
         val fields: Map<AnyAccountKeyType, SignUpFieldState>,
     )
+
+    private companion object {
+        const val SIGN_UP_PAGE_KEY = "sign-up"
+    }
 }

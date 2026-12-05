@@ -108,13 +108,13 @@ class SequentialOnboardingLayout(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(Spacings.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacings.medium),
+                .padding(bottom = Spacings.medium),
         ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(Spacings.medium),
                 verticalArrangement = Arrangement.spacedBy(Spacings.medium),
             ) {
                 header.Content()
@@ -126,7 +126,9 @@ class SequentialOnboardingLayout(
             }
             AsyncTextButton(
                 text = if (isLastStep) actionText.text() else stringResource(Strings.onboarding_next),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacings.medium),
                 isLoading = isLoading,
                 onClick = {
                     if (!isLastStep) {

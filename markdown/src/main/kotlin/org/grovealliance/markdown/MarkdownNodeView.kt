@@ -27,6 +27,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import org.grovealliance.markdown.internal.InlineLink
+import org.grovealliance.markdown.internal.parseInlineMarkdown
 import org.grovealliance.ui.theme.Colors
 import org.grovealliance.ui.theme.GroveTheme
 import org.grovealliance.ui.theme.Spacings
@@ -174,11 +176,12 @@ private fun ParagraphText(
 }
 
 /**
- * Remembers a styled [AnnotatedString] from [text] with inline emphasis and tappable links applied,
- * or `null` if [text] is `null`.
+ * Remembers a styled [AnnotatedString] from [text] with inline emphasis and tappable links applied.
  *
- * Bold (`**`/`__`) maps to [FontWeight.Bold]; italic (`*`/`_`) to [FontStyle.Italic].
- * Detected URLs and email/tel links are rendered as underlined [Colors.primary] spans.
+ * Bold (`**`/`__`) maps to [FontWeight.Bold]; italic (`*`/`_`) to [FontStyle.Italic]. An inline link
+ * `[label](target)` shows its label and an autolink `<target>` its target without the angle brackets;
+ * web addresses, email addresses and `tel:` links elsewhere in the text are detected. Every link is
+ * rendered as an underlined [Colors.primary] span.
  */
 @Composable
 fun rememberMarkdownAnnotatedString(
@@ -187,32 +190,34 @@ fun rememberMarkdownAnnotatedString(
 ): AnnotatedString {
     val linkColor = Colors.primary
     return remember(text, linkClickStrategy) {
-        val emphasis = parseEmphasis(text)
+        val inline = parseInlineMarkdown(text)
+        val detected = detectLinks(inline.text)
+            .filter { found -> inline.links.none { it.range.intersects(found.range) } }
+            .map { InlineLink(range = it.range, link = it.link) }
         buildAnnotatedString {
-            append(emphasis.text)
-            for (span in emphasis.spans) {
+            append(inline.text)
+            for (span in inline.emphasis) {
                 addStyle(span.style.toSpanStyle(), span.range.first, span.range.last + 1)
             }
-            for (detected in detectLinks(emphasis.text)) {
-                val url = detected.link.href()
+            for (link in inline.links + detected) {
                 val listener = when (linkClickStrategy) {
                     LinkClickStrategy.Default -> null
-                    is LinkClickStrategy.OnClick -> LinkInteractionListener { linkClickStrategy.onClick(detected.link) }
+                    is LinkClickStrategy.OnClick -> LinkInteractionListener { linkClickStrategy.onClick(link.link) }
                     is LinkClickStrategy.Custom -> customLinkInteractionListener(
                         strategy = linkClickStrategy,
-                        link = detected.link,
+                        link = link.link,
                     )
                 }
                 addLink(
                     url = LinkAnnotation.Url(
-                        url = url,
+                        url = link.link.href(),
                         styles = TextLinkStyles(
                             style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
                         ),
                         linkInteractionListener = listener,
                     ),
-                    start = detected.range.first,
-                    end = detected.range.last + 1,
+                    start = link.range.first,
+                    end = link.range.last + 1,
                 )
             }
         }
@@ -229,6 +234,8 @@ private fun customLinkInteractionListener(
         null
     }
 }
+
+private fun IntRange.intersects(other: IntRange): Boolean = first <= other.last && other.first <= last
 
 private fun EmphasisStyle.toSpanStyle(): SpanStyle = when (this) {
     EmphasisStyle.Bold -> SpanStyle(fontWeight = FontWeight.Bold)

@@ -22,6 +22,11 @@ import org.grovealliance.ui.StringResource
 internal sealed interface AccountSheetRequest {
 
     /**
+     * Called when the sheet emits a result.
+     */
+    val onEvent: (AccountSheetEvent) -> Unit
+
+    /**
      * Request to open the single-field edit sheet for one [org.grovealliance.account.AccountKey].
      *
      * @param key The account key whose value should be edited.
@@ -31,7 +36,7 @@ internal sealed interface AccountSheetRequest {
     data class EditKey(
         val key: AnyAccountKey,
         val currentValue: Any,
-        val onEvent: (AccountSheetEvent) -> Unit,
+        override val onEvent: (AccountSheetEvent) -> Unit,
     ) : AccountSheetRequest
 
     /**
@@ -41,7 +46,7 @@ internal sealed interface AccountSheetRequest {
      */
     data class NameOverview(
         val title: StringResource,
-        val onEvent: (AccountSheetEvent) -> Unit,
+        override val onEvent: (AccountSheetEvent) -> Unit,
     ) : AccountSheetRequest
 
     /**
@@ -50,7 +55,7 @@ internal sealed interface AccountSheetRequest {
      * @param onEvent Callback invoked when the sheet emits a result.
      */
     data class SecurityOverview(
-        val onEvent: (AccountSheetEvent) -> Unit,
+        override val onEvent: (AccountSheetEvent) -> Unit,
     ) : AccountSheetRequest
 
     /**
@@ -59,7 +64,7 @@ internal sealed interface AccountSheetRequest {
      * @param onEvent Callback invoked when the sheet emits a result.
      */
     data class ChangePassword(
-        val onEvent: (AccountSheetEvent) -> Unit,
+        override val onEvent: (AccountSheetEvent) -> Unit,
     ) : AccountSheetRequest
 
     /**
@@ -68,7 +73,7 @@ internal sealed interface AccountSheetRequest {
      * @param onEvent Callback invoked when the sheet emits a result.
      */
     data class SignUp(
-        val onEvent: (AccountSheetEvent) -> Unit,
+        override val onEvent: (AccountSheetEvent) -> Unit,
     ) : AccountSheetRequest
 }
 

@@ -7,6 +7,7 @@
 
 package org.grovealliance.account.firebase
 
+import org.grovealliance.account.AccountReauthentication
 import org.grovealliance.account.AccountService
 import org.grovealliance.account.firebase.internal.FirebaseAccountServiceImpl
 import org.grovealliance.ui.validation.ValidationRule
@@ -51,7 +52,7 @@ import org.grovealliance.ui.validation.ValidationRule
  * @see AccountService
  * @see com.google.firebase.auth.FirebaseAuth
  */
-interface FirebaseAccountService : AccountService {
+interface FirebaseAccountService : AccountService, AccountReauthentication {
 
     companion object {
 

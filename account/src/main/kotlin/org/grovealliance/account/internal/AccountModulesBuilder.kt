@@ -14,8 +14,10 @@ import org.grovealliance.account.AccountService
 import org.grovealliance.account.AccountStorageProvider
 import org.grovealliance.account.AccountValueConfigurationBuilder
 import org.grovealliance.account.ExternalAccountStorage
-import org.grovealliance.account.internal.screen.AccountKeyEditSheetController
+import org.grovealliance.account.internal.screen.AccountChangePasswordPageController
+import org.grovealliance.account.internal.screen.AccountKeyEditPageController
 import org.grovealliance.account.internal.screen.AccountLoginViewModel
+import org.grovealliance.account.internal.screen.AccountModificationController
 import org.grovealliance.account.internal.screen.AccountOverviewViewModel
 import org.grovealliance.account.internal.screen.AccountSheetController
 import org.grovealliance.account.internal.screen.AccountSignUpSheetController
@@ -58,7 +60,8 @@ internal class AccountModulesBuilder internal constructor(
                 account = dependency(),
                 accountService = dependency(),
                 signUpSheetController = dependency(),
-                editKeySheetController = dependency(),
+                editKeyPageController = dependency(),
+                changePasswordPageController = dependency(),
             )
         }
 
@@ -70,7 +73,21 @@ internal class AccountModulesBuilder internal constructor(
         }
 
         factory {
-            AccountKeyEditSheetController(
+            AccountKeyEditPageController(
+                accountService = dependency(),
+                modificationController = dependency(),
+            )
+        }
+
+        factory {
+            AccountChangePasswordPageController(
+                accountService = dependency(),
+                modificationController = dependency(),
+            )
+        }
+
+        factory {
+            AccountModificationController(
                 accountService = dependency(),
             )
         }
