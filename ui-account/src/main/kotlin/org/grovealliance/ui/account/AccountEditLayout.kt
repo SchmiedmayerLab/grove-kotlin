@@ -43,6 +43,8 @@ import org.grovealliance.ui.theme.medium
  * @param validationMessage Inline error shown below the entry field, or `null` if the value is valid.
  * @param onValueChange Called when the user changes the value.
  * @param saveButton Primary action button.
+ * @param currentPassword Field asking for the current password below the value, or `null` when
+ *   the change needs no confirmation.
  */
 data class AccountEditLayout<Value : Any>(
     val icon: ImageResource,
@@ -52,6 +54,7 @@ data class AccountEditLayout<Value : Any>(
     val validationMessage: StringResource?,
     val onValueChange: (Value) -> Unit,
     val saveButton: AsyncTextButton,
+    val currentPassword: CurrentPasswordField?,
 ) : ComposableContent {
 
     @Composable
@@ -90,6 +93,8 @@ data class AccountEditLayout<Value : Any>(
                 }
             }
 
+            currentPassword?.Content(modifier = Modifier.fillMaxWidth())
+
             saveButton.Content(modifier = Modifier.fillMaxWidth())
         }
     }
@@ -106,6 +111,7 @@ private fun Preview() {
         validationMessage = null,
         onValueChange = {},
         saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+        currentPassword = null,
     )
 
     GroveTheme {

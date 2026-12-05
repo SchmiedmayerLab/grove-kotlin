@@ -67,6 +67,8 @@ SPDX-License-Identifier: MIT
     <string name="account_change_password_confirm_password">Confirm Password</string>
     <string name="account_change_password_no_match">Passwords do not match.</string>
     <string name="account_change_password_failed">Password change failed. Please try again.</string>
+    <string name="account_current_password">Current Password</string>
+    <string name="account_current_password_missing">Enter your current password to save this change.</string>
     <string name="account_category_title_credentials">Credentials</string>
     <string name="account_category_title_name">Name</string>
     <string name="account_category_title_contact_details">Contact Details</string>
@@ -102,6 +104,16 @@ SPDX-License-Identifier: MIT
     <!-- firebase -->
     <string name="firebase_sign_in_anonymous">Continue as Guest</string>
     <string name="firebase_sign_in_google">Sign in with Google</string>
+    <string name="firebase_account_error_not_signed_in">Couldn\'t complete this operation as there is no current user account.</string>
+    <string name="firebase_account_error_invalid_credentials">Please verify that your email and password are correct.</string>
+    <string name="firebase_account_error_weak_password">Please choose a safer password.</string>
+    <string name="firebase_account_error_email_already_in_use">An account with this email address already exists.</string>
+    <string name="firebase_account_error_user_not_found">No account exists for this email address.</string>
+    <string name="firebase_account_error_network">Please check your internet connection and try again.</string>
+    <string name="firebase_account_error_authentication_method_not_allowed">This sign-in method is not available.</string>
+    <string name="firebase_account_error_authentication_failed">Authentication failed. Please try again.</string>
+    <string name="firebase_account_error_requires_recent_login">This is a security relevant operation that requires a recent login.</string>
+    <string name="firebase_account_error_unknown">The account operation failed. Please check your internet connection and try again.</string>
 
     <!-- health -->
     <string name="default_privacy_policy_title">Health Data Access</string>

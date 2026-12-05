@@ -7,16 +7,16 @@
 
 package org.grovealliance.consent.internal
 
+import androidx.compose.material3.ButtonDefaults
 import kotlinx.coroutines.flow.map
 import org.grovealliance.core.time.DateFormat
 import org.grovealliance.core.time.DateFormatter
 import org.grovealliance.core.time.TimeProvider
 import org.grovealliance.markdown.MarkdownBlock
 import org.grovealliance.markdown.MarkdownDocument
-import org.grovealliance.resources.Strings
 import org.grovealliance.ui.AsyncTextButton
 import org.grovealliance.ui.ComposableContent
-import org.grovealliance.ui.StringResource
+import org.grovealliance.ui.theme.Colors
 
 /**
  * Maps a [MarkdownDocument] to an ordered list of consent form content items.
@@ -54,8 +54,13 @@ internal class ConsentLayoutMapperImpl(
             sections = sections,
             actionButton = input.mainActionEnabled.map { enabled ->
                 AsyncTextButton(
-                    title = StringResource(Strings.consent_continue_button),
+                    title = input.submitTitle,
                     enabled = enabled,
+                    containerColor = if (input.isSubmitDestructive) {
+                        { Colors.error }
+                    } else {
+                        { ButtonDefaults.buttonColors().containerColor }
+                    },
                     action = { input.mainAction() }
                 )
             }

@@ -62,22 +62,22 @@ class OnboardingLayout(
 
     @Composable
     override fun Content(modifier: Modifier) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(Spacings.medium),
-        ) {
+        Column(modifier = modifier.fillMaxSize()) {
             val scrollModifier = if (wrapInScrollView) {
                 Modifier.weight(1f).verticalScroll(rememberScrollState())
             } else {
                 Modifier.weight(1f)
             }
-            Column(modifier = scrollModifier) {
+            Column(modifier = scrollModifier.padding(Spacings.medium)) {
                 header?.Content()
                 VerticalSpacer(height = Spacings.large)
                 content.Content()
             }
-            footer?.Content()
+            footer?.Content(
+                modifier = Modifier
+                    .padding(horizontal = Spacings.medium)
+                    .padding(bottom = Spacings.medium),
+            )
         }
     }
 }

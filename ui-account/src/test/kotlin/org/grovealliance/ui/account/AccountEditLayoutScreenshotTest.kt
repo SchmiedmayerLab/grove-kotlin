@@ -29,6 +29,7 @@ class AccountEditLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = null,
             onValueChange = {},
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            currentPassword = null,
         )
 
         screenshot {
@@ -46,6 +47,7 @@ class AccountEditLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = StringResource("Please enter a valid email address."),
             onValueChange = {},
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            currentPassword = null,
         )
 
         screenshot {
@@ -66,6 +68,7 @@ class AccountEditLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = null,
             onValueChange = {},
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            currentPassword = null,
         )
 
         screenshot {
@@ -83,6 +86,30 @@ class AccountEditLayoutScreenshotTest : ScreenshotTest() {
             validationMessage = null,
             onValueChange = {},
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            currentPassword = null,
+        )
+
+        screenshot {
+            layout.Content(modifier = Modifier.fillMaxSize())
+        }
+    }
+
+    @Test
+    fun `AccountEditLayout email with current password screenshot`() {
+        val layout = AccountEditLayout(
+            icon = ImageResource(Icons.Default.Edit),
+            title = StringResource("Email address"),
+            entryComposable = StringDataEntry(placeholder = StringResource("Enter your email")),
+            value = "new.address@stanford.edu",
+            validationMessage = null,
+            onValueChange = {},
+            saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
+            currentPassword = CurrentPasswordField(
+                label = StringResource("Current Password"),
+                value = "password",
+                onValueChange = {},
+                validationMessage = StringResource("Please verify that your email and password are correct."),
+            ),
         )
 
         screenshot {

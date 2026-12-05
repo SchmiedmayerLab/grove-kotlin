@@ -22,16 +22,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.grovealliance.consent.ConsentConfiguration
+import org.grovealliance.consent.ConsentForm
 import org.grovealliance.consent.ConsentFormState
 import org.grovealliance.consent.ConsentResponses
 import org.grovealliance.consent.SignatureCanvasSize
 import org.grovealliance.consent.SignatureMetadata
 import org.grovealliance.consent.SignatureStroke
+import org.grovealliance.core.coroutines.runCatchingAsync
 import org.grovealliance.core.logging.groveLogger
 import org.grovealliance.markdown.MarkdownDocument
 import org.grovealliance.resources.Strings
@@ -59,6 +63,8 @@ internal class ConsentViewModel(
     private var consentCallback: (suspend (ConsentResponses) -> Unit)? = null
 
     private val initialMetadata = configuration.initialSignatureMetadata()
+    private val form = MutableStateFlow<ConsentForm?>(null)
+    private val reloads = MutableStateFlow(0)
 
     private val responses = MutableStateFlow(ConsentResponses.Empty)
     private val currentResponses get() = responses.value
@@ -73,34 +79,37 @@ internal class ConsentViewModel(
     )
 
     init {
-        load()
+        viewModelScope.launch {
+            combine(form, reloads) { form, _ -> form }.collectLatest { form -> load(form = form) }
+        }
     }
 
     /**
-     * Loads the configured document and maps it into the form, replacing whatever is on screen.
+     * Loads [form], or the configured document when there is none, and maps it into the screen,
+     * replacing whatever is on it.
      */
-    private fun load() {
+    private suspend fun load(form: ConsentForm?) {
         screenState.update { ConsentLayoutState.Loading }
-        viewModelScope.launch {
-            runCatching { dataSource.loadDocument() }
-                .onSuccess { document ->
-                    val layout = mapper.map(
-                        input = ConsentLayoutInput(
-                            document = document,
-                            initialMetadata = initialMetadata,
-                            responses = responses,
-                            actionSink = actionSink,
-                            mainActionEnabled = isCompleteFlow(),
-                            mainAction = ::onConsent,
-                        ),
-                    )
-                    screenState.update { ConsentLayoutState.Content(layout) }
-                }
-                .onFailure { failure ->
-                    logger.e(failure) { "Failed to load the consent document" }
-                    screenState.update { ConsentLayoutState.Error(errorLayout()) }
-                }
-        }
+        runCatchingAsync { form?.let { dataSource.parse(markdown = it.markdown) } ?: dataSource.loadDocument() }
+            .onSuccess { document ->
+                val layout = mapper.map(
+                    input = ConsentLayoutInput(
+                        document = document,
+                        initialMetadata = initialMetadata,
+                        responses = responses,
+                        actionSink = actionSink,
+                        mainActionEnabled = isCompleteFlow(),
+                        mainAction = ::onConsent,
+                        submitTitle = form?.submitTitle ?: StringResource(Strings.consent_continue_button),
+                        isSubmitDestructive = form?.isSubmitDestructive == true,
+                    ),
+                )
+                screenState.update { ConsentLayoutState.Content(layout) }
+            }
+            .onFailure { failure ->
+                logger.e(failure) { "Failed to load the consent document" }
+                screenState.update { ConsentLayoutState.Error(errorLayout()) }
+            }
     }
 
     private fun errorLayout() = GroveErrorLayout(
@@ -108,7 +117,7 @@ internal class ConsentViewModel(
         message = StringResource(Strings.consent_error_message),
         primaryButton = AsyncTextButton(
             title = StringResource(Strings.consent_error_retry),
-            action = { load() },
+            action = { reloads.update { it + 1 } },
         ),
     )
 
@@ -139,6 +148,7 @@ internal class ConsentViewModel(
 
             is ConsentAction.OnConsentGivenCallbackUpdated -> consentCallback = action.callback
             is ConsentAction.OnFormChangedCallbackUpdated -> formChangedCallback = action.callback
+            is ConsentAction.FormUpdated -> form.value = action.form
         }
     }
 
@@ -193,6 +203,10 @@ internal class ConsentViewModel(
     private suspend fun onConsent() {
         consentCallback?.invoke(responses.value)
         consentCallback = null
+    }
+
+    companion object {
+        const val FORM_KEY_PREFIX = "consent-form-"
     }
 }
 
@@ -260,6 +274,7 @@ internal data class ConsentContentLayout(
 internal sealed interface ConsentAction {
     data class OnConsentGivenCallbackUpdated(val callback: suspend (ConsentResponses) -> Unit) : ConsentAction
     data class OnFormChangedCallbackUpdated(val callback: ((ConsentFormState) -> Unit)?) : ConsentAction
+    data class FormUpdated(val form: ConsentForm?) : ConsentAction
     data class ToggleChanged(val id: String, val value: Boolean) : ConsentAction
     data class SelectionChanged(val id: String, val value: String) : ConsentAction
     data class FirstNameChanged(val id: String, val value: String) : ConsentAction
@@ -280,6 +295,8 @@ internal sealed interface ConsentAction {
  * @property actionSink Sink for dispatching [ConsentAction]s back to the owner.
  * @property mainActionEnabled A flow indicating whether the main action button should be enabled, based on the current responses.
  * @property mainAction The callback to be invoked when the main action button is clicked.
+ * @property submitTitle The title of the main action button.
+ * @property isSubmitDestructive Whether the main action button is drawn in the error colour.
  */
 internal data class ConsentLayoutInput(
     val document: MarkdownDocument,
@@ -288,4 +305,6 @@ internal data class ConsentLayoutInput(
     val actionSink: ActionSink<ConsentAction>,
     val mainActionEnabled: Flow<Boolean>,
     val mainAction: suspend () -> Unit,
+    val submitTitle: StringResource,
+    val isSubmitDestructive: Boolean,
 )

@@ -31,6 +31,8 @@ import kotlinx.coroutines.launch
 import org.grovealliance.core.logging.GroveLogger
 import org.grovealliance.resources.Strings
 import org.grovealliance.ui.testIdentifier
+import org.hl7.fhir.r4.model.CodeableConcept
+import org.hl7.fhir.r4.model.Coding
 import org.hl7.fhir.r4.model.Questionnaire
 import com.google.android.fhir.datacapture.R as DataCaptureR
 
@@ -52,9 +54,10 @@ fun QuestionnaireComposable(
         }
     }
     val fullQuestionnaire = remember(questionnaire, completionItem) {
-        completionItem?.let {
-            questionnaire.copy().apply { addItem(it) }
-        } ?: questionnaire
+        questionnaire.copy().apply {
+            item.presentSingleChoicesAsLists()
+            completionItem?.let { addItem(it) }
+        }
     }
     val questionnaireJson = remember(fullQuestionnaire) {
         runCatching {
@@ -172,6 +175,27 @@ private fun QuestionnaireFragment.adjustBottomNavButtonSizesIfNeeded() {
     }
 }
 
+/**
+ * Gives every single-select `choice` item that names no item control the `radio-button` control,
+ * so its options are listed rather than offered in a searchable drop-down or a selection dialog.
+ * Items naming a control, and multi-select items, keep their presentation.
+ */
+private fun List<Questionnaire.QuestionnaireItemComponent>.presentSingleChoicesAsLists() {
+    forEach { item ->
+        val namesControl = item.extension.any { it.url == ITEM_CONTROL_EXTENSION_URL }
+        if (item.type == Questionnaire.QuestionnaireItemType.CHOICE && !item.repeats && !namesControl) {
+            item.addExtension(
+                ITEM_CONTROL_EXTENSION_URL,
+                CodeableConcept(Coding(ITEM_CONTROL_SYSTEM, RADIO_BUTTON_CONTROL, null)),
+            )
+        }
+        item.item.presentSingleChoicesAsLists()
+    }
+}
+
+private const val ITEM_CONTROL_EXTENSION_URL = "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl"
+private const val ITEM_CONTROL_SYSTEM = "http://hl7.org/fhir/questionnaire-item-control"
+private const val RADIO_BUTTON_CONTROL = "radio-button"
 private const val TAG = "QuestionnaireFragment"
 private const val MAX_FONT_SCALE = 1.45f
 private const val MAX_DISPLAY_SCALE = 3f

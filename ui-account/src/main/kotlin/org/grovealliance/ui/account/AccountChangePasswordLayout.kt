@@ -47,6 +47,8 @@ import org.grovealliance.ui.theme.bold
  * @param onConfirmPasswordChange Callback invoked when the confirm-password field changes.
  * @param validationMessage Inline error shown below the second field (`null` = no error).
  * @param saveButton The primary action button (enabled only when the form is valid + dirty).
+ * @param currentPassword Field asking for the current password above the new one, or `null` when
+ *   the change needs no confirmation.
  */
 data class AccountChangePasswordLayout(
     val newPassword: String,
@@ -56,6 +58,7 @@ data class AccountChangePasswordLayout(
     val validationMessage: StringResource?,
     val saveButton: AsyncTextButton,
     val icon: ImageResource,
+    val currentPassword: CurrentPasswordField?,
 ) : ComposableContent {
 
     private val newPasswordEntry = StringDataEntry(
@@ -82,6 +85,8 @@ data class AccountChangePasswordLayout(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(Spacings.small),
             ) {
+                currentPassword?.Content(modifier = Modifier.fillMaxWidth())
+
                 Text(
                     modifier = Modifier.padding(top = Spacings.small),
                     text = stringResource(Strings.account_change_password_new_password),
@@ -130,6 +135,7 @@ private fun PreviewNoError() {
             validationMessage = null,
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
             icon = ImageResource(Icons.Default.Lock),
+            currentPassword = null,
         ).Content(modifier = Modifier.fillMaxSize())
     }
 }
@@ -146,6 +152,7 @@ private fun PreviewWithError() {
             validationMessage = StringResource("Passwords do not match."),
             saveButton = AsyncTextButton(title = StringResource("Save"), action = {}),
             icon = ImageResource(Icons.Default.Lock),
+            currentPassword = null,
         ).Content(modifier = Modifier.fillMaxSize())
     }
 }

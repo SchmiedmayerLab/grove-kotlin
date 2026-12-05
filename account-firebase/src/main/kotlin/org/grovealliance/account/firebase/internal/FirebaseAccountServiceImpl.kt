@@ -30,6 +30,7 @@ import org.grovealliance.account.AccountKeyCollection
 import org.grovealliance.account.AccountKeys
 import org.grovealliance.account.AccountModifications
 import org.grovealliance.account.AccountServiceConfiguration
+import org.grovealliance.account.AnyAccountKey
 import org.grovealliance.account.AuthProvider
 import org.grovealliance.account.ExternalAccountStorage
 import org.grovealliance.account.PersonName
@@ -265,6 +266,18 @@ internal class FirebaseAccountServiceImpl(
         account.removeUserDetails()
         externalAccountStorage.deleteAccount(accountId = accountId)
             .onFailure { logger.e(it) { "Failed to delete external storage for account $accountId: ${it.message}" } }
+    }
+
+    override fun requiresReauthentication(key: AnyAccountKey): Boolean {
+        val isCredential = key == AccountKeys.userId || key == AccountKeys.email || key == AccountKeys.password
+        val hasPassword = currentFirebaseUser?.providerData.orEmpty().any { it.providerId == EmailAuthProvider.PROVIDER_ID }
+        return isCredential && hasPassword
+    }
+
+    override suspend fun reauthenticate(password: String): Result<Unit> = execute {
+        val user = currentFirebaseUser ?: throw FirebaseAccountError.NotSignedIn()
+        val email = user.email ?: throw FirebaseAccountError.InvalidCredentials()
+        user.reauthenticate(EmailAuthProvider.getCredential(email, password)).awaitVoid()
     }
 
     override suspend fun updateAccountDetails(modifications: AccountModifications): Result<Unit> = execute {

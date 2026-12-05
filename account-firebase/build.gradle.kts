@@ -11,6 +11,9 @@ plugins {
 
 android {
     namespace = "org.grovealliance.account.firebase"
+    // `FirebaseAuthException` validates its error code through `android.text.TextUtils`, which the
+    // unit-test android.jar only stubs out. Without this, constructing one throws "not mocked".
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
 dependencies {
