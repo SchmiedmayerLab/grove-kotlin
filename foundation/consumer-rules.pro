@@ -28,3 +28,9 @@
 -keepclassmembers class * implements org.grovealliance.foundation.KnowledgeSource {
     public static ** INSTANCE;
 }
+
+# kotlin-reflect finds a companion object's instance through the field of the enclosing class that
+# is named after the companion class. Once R8 renames the companion class, that lookup reads
+# whichever field of the enclosing class now carries the new name -- typically an instance field,
+# failing with "null receiver" -- so knowledge sources keep their class names.
+-keepnames class * implements org.grovealliance.foundation.KnowledgeSource
