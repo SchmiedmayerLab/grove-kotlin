@@ -248,6 +248,12 @@ fun TextStyle.bold(): TextStyle = copy(fontWeight = FontWeight.Bold)
 fun TextStyle.extraBold(): TextStyle = copy(fontWeight = FontWeight.ExtraBold)
 
 /**
+ * Returns a [TextStyle] with the same properties as the original, but with every digit taking the
+ * same width, so a changing number keeps its width.
+ */
+fun TextStyle.monospacedDigits(): TextStyle = copy(fontFeatureSettings = "tnum")
+
+/**
  * Returns a [TextStyle] with the same properties as the original, but with a [FontWeight.Black] font weight.
  */
 fun TextStyle.black(): TextStyle = copy(fontWeight = FontWeight.Black)

@@ -8,7 +8,7 @@
 package org.grovealliance.study.internal
 
 import com.google.common.truth.Truth.assertThat
-import org.grovealliance.core.time.FakeTimeProvider
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.scheduler.FakeScheduleCalculator
 import org.grovealliance.scheduler.RecurrenceFrequency
 import org.grovealliance.studydefinition.Weekday

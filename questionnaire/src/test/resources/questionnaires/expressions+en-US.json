@@ -1,0 +1,239 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "expressions",
+  "url": "https://grovealliance.org/fhir/Questionnaire/expressions",
+  "version": "1.0.0",
+  "name": "Expressions",
+  "title": "Expressions",
+  "status": "active",
+  "language": "en-US",
+  "item": [
+    {
+      "linkId": "week",
+      "type": "group",
+      "text": "Your week",
+      "item": [
+        {
+          "linkId": "distance-miles",
+          "type": "quantity",
+          "text": "How far did you walk this week?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "[mi_i]",
+                "display": "miles"
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity",
+              "valueQuantity": {
+                "value": 0,
+                "unit": "miles",
+                "system": "http://unitsofmeasure.org",
+                "code": "[mi_i]"
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity",
+              "valueQuantity": {
+                "value": 500,
+                "unit": "miles",
+                "system": "http://unitsofmeasure.org",
+                "code": "[mi_i]"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "distance-km",
+          "type": "quantity",
+          "text": "Distance walked, converted to kilometers",
+          "readOnly": true,
+          "code": [
+            {
+              "system": "urn:grove:sample",
+              "code": "distance-walked"
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+              "valueBoolean": true
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+              "valueExpression": {
+                "description": "The miles answer above, converted to kilometers (1 mile = 1.609344 km)",
+                "language": "text/fhirpath",
+                "expression": "%resource.item.where(linkId = 'week').item.where(linkId = 'distance-miles').answer.value.value * 1.609344"
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "km",
+                "display": "kilometers"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "sleep-range",
+          "type": "group",
+          "text": "Sleep",
+          "code": [
+            {
+              "system": "urn:grove:sample",
+              "code": "sleep-range"
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+              "valueBoolean": true
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observation-extract-category",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                    "code": "activity",
+                    "display": "Activity"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "shortest-sleep",
+              "type": "quantity",
+              "text": "How long was your shortest night this week?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+                  "extension": [
+                    {
+                      "url": "key",
+                      "valueId": "shortest-requires-longest"
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "error"
+                    },
+                    {
+                      "url": "human",
+                      "valueString": "Enter both the shortest and the longest night, or leave both blank."
+                    },
+                    {
+                      "url": "expression",
+                      "valueExpression": {
+                        "language": "text/fhirpath",
+                        "expression": "%resource.item.where(linkId = 'week').item.where(linkId = 'sleep-range').item.where(linkId = 'longest-sleep').answer.exists()"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+                  "valueCode": "component"
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                  "valueCoding": {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h",
+                    "display": "hours"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity",
+                  "valueQuantity": {
+                    "value": 0,
+                    "unit": "hours",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity",
+                  "valueQuantity": {
+                    "value": 24,
+                    "unit": "hours",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "longest-sleep",
+              "type": "quantity",
+              "text": "How long was your longest night this week?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+                  "extension": [
+                    {
+                      "url": "key",
+                      "valueId": "longest-requires-shortest"
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "error"
+                    },
+                    {
+                      "url": "human",
+                      "valueString": "Enter both the shortest and the longest night, or leave both blank."
+                    },
+                    {
+                      "url": "expression",
+                      "valueExpression": {
+                        "language": "text/fhirpath",
+                        "expression": "%resource.item.where(linkId = 'week').item.where(linkId = 'sleep-range').item.where(linkId = 'shortest-sleep').answer.exists()"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+                  "valueCode": "component"
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                  "valueCoding": {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h",
+                    "display": "hours"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity",
+                  "valueQuantity": {
+                    "value": 0,
+                    "unit": "hours",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity",
+                  "valueQuantity": {
+                    "value": 24,
+                    "unit": "hours",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "h"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

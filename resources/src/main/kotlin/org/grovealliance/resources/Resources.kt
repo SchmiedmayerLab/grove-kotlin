@@ -36,3 +36,18 @@ typealias Strings = R.string
  * ```
  */
 typealias Drawables = R.drawable
+
+/**
+ * Type alias for [R.plurals], providing a centralised entry point for all plural resource IDs.
+ *
+ * All plural resources are defined in the `:resources` module and accessed through this alias
+ * instead of referencing a module-specific `R` class directly.
+ *
+ * Example usage:
+ * ```kotlin
+ * import org.grovealliance.resources.Plurals
+ *
+ * StringResource.quantity(Plurals.questionnaire_questions_need_answer, count)
+ * ```
+ */
+typealias Plurals = R.plurals

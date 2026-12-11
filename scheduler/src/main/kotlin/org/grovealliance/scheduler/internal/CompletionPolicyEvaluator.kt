@@ -7,7 +7,7 @@
 
 package org.grovealliance.scheduler.internal
 
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.scheduler.AllowedCompletionPolicy
 import org.grovealliance.scheduler.AllowedCompletionPolicy.AFTER_START
 import org.grovealliance.scheduler.AllowedCompletionPolicy.ANYTIME

@@ -7,6 +7,8 @@
 
 package org.grovealliance.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -96,5 +98,46 @@ class MutableGroveScaffoldStateTest {
         // then
         assertThat(state.widgets.value.dialog).isNotNull()
         assertThat(state.widgets.value.dialog).isNotSameInstanceAs(replaced)
+    }
+
+    @Test
+    fun `gives the dialog shown as it was passed`() {
+        // given
+        val before = state.asScaffoldState().getDialog()
+
+        // when
+        state.showDialog(dialog = dialog)
+
+        // then
+        assertThat(before).isNull()
+        assertThat(state.asScaffoldState().getDialog()).isSameInstanceAs(dialog)
+    }
+
+    @Test
+    fun `gives the bottom sheet shown as it was passed`() {
+        // given
+        val before = state.asScaffoldState().getBottomSheet()
+
+        // when
+        state.showBottomSheet(sheet = EmptySheet)
+
+        // then
+        assertThat(before).isNull()
+        assertThat(state.asScaffoldState().getBottomSheet()).isSameInstanceAs(EmptySheet)
+    }
+
+    @Test
+    fun `gives the dialog and bottom sheet of a static state as they were given`() {
+        // when
+        val static = GroveScaffoldState(bottomSheet = EmptySheet, dialog = dialog)
+
+        // then
+        assertThat(static.getDialog()).isSameInstanceAs(dialog)
+        assertThat(static.getBottomSheet()).isSameInstanceAs(EmptySheet)
+    }
+
+    private object EmptySheet : BottomSheetComposableContent {
+        @Composable
+        override fun Content(modifier: Modifier) = Unit
     }
 }

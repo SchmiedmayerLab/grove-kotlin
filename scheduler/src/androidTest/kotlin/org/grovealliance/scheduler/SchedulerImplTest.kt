@@ -13,7 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.scheduler.fixtures.TaskDraftFixtures
 import org.grovealliance.scheduler.internal.SchedulerDatabase
 import org.grovealliance.scheduler.internal.SchedulerImpl

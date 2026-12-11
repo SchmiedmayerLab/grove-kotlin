@@ -20,7 +20,7 @@ dependencies {
     api(project(":ui"))
 
     implementation(project(":core-logging"))
-    implementation(project(":core-time"))
+    implementation(project(":core-foundation"))
     implementation(project(":core-viewmodel"))
 
     testImplementation(project(":testing-core"))

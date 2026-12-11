@@ -25,7 +25,7 @@ dependencies {
 
     implementation(project(":core-coroutines"))
     implementation(project(":core-logging"))
-    implementation(project(":core-time"))
+    implementation(project(":core-foundation"))
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -39,7 +39,7 @@ dependencies {
     testFixturesImplementation(testFixtures(project(":study-definition")))
 
     testImplementation(libs.bundles.unit.testing)
-    testImplementation(testFixtures(project(":core-time")))
+    testImplementation(testFixtures(project(":core-foundation")))
     testImplementation(testFixtures(project(":foundation")))
     testImplementation(testFixtures(project(":health")))
     testImplementation(testFixtures(project(":scheduler")))

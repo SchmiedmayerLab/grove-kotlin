@@ -41,6 +41,9 @@ class ConsentCustomElementsScreenshotTest : ScreenshotTest() {
                     ToggleElement()
                 }
                 item {
+                    MarkdownToggleElement()
+                }
+                item {
                     SelectElement()
                 }
                 item {
@@ -63,10 +66,22 @@ class ConsentCustomElementsScreenshotTest : ScreenshotTest() {
     }
 
     @Composable
+    private fun MarkdownToggleElement() {
+        ConsentToggleSection(
+            id = "not-clinical-monitoring",
+            text = "**I understand that this app is a research tool** and *not* a clinical monitoring service.",
+            initialValue = false,
+            expectedValue = true,
+            checked = MutableStateFlow(false),
+            onValueChanged = {},
+        ).Content(modifier = Modifier.fillMaxWidth())
+    }
+
+    @Composable
     private fun SelectElement() {
         ConsentSelectSection(
             id = "short-term-physical-activity-trial",
-            text = "Would you like to join the short term physical activity promoting trial?",
+            text = "Would you like to join the **short term** physical activity promoting trial?",
             footnote = "If you select **yes**, you will go straight from the baseline monitoring week into the randomized crossover trial.\nIf you select **no**, you will still be able to use the base study application.",
             options = listOf(
                 SelectionOption("short-term-physical-activity-trial-yes", "Yes"),

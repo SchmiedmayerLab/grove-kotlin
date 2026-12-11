@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.grovealliance.consent.ConsentConfiguration
 import org.grovealliance.consent.ConsentForm
 import org.grovealliance.consent.ConsentFormState
 import org.grovealliance.consent.ConsentResponses
@@ -53,7 +52,7 @@ import org.grovealliance.ui.theme.Spacings
  * and invokes the consent callback when the user submits.
  */
 internal class ConsentViewModel(
-    configuration: ConsentConfiguration,
+    signatureMetadata: ConsentSignatureMetadataSource,
     private val mapper: ConsentLayoutMapper,
     private val dataSource: ConsentDocumentDataSource,
 ) : ViewModel() {
@@ -62,7 +61,7 @@ internal class ConsentViewModel(
 
     private var consentCallback: (suspend (ConsentResponses) -> Unit)? = null
 
-    private val initialMetadata = configuration.initialSignatureMetadata()
+    private val initialMetadata = signatureMetadata.initialMetadata()
     private val form = MutableStateFlow<ConsentForm?>(null)
     private val reloads = MutableStateFlow(0)
 

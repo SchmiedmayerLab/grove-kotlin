@@ -1,0 +1,56 @@
+{
+ "resourceType": "QuestionnaireResponse",
+ "status": "completed",
+ "questionnaire": "https://grovealliance.org/fhir/Questionnaire/expressions|1.0.0",
+ "item": [
+  {
+   "linkId": "week",
+   "item": [
+    {
+     "linkId": "distance-miles",
+     "answer": [
+      {
+       "valueQuantity": {
+        "value": 70,
+        "code": "[mi_i]",
+        "system": "http://unitsofmeasure.org",
+        "unit": "miles"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "sleep-range",
+     "item": [
+      {
+       "linkId": "shortest-sleep",
+       "answer": [
+        {
+         "valueQuantity": {
+          "value": 70,
+          "code": "h",
+          "system": "http://unitsofmeasure.org",
+          "unit": "hours"
+         }
+        }
+       ]
+      },
+      {
+       "linkId": "longest-sleep",
+       "answer": [
+        {
+         "valueQuantity": {
+          "value": 70,
+          "code": "h",
+          "system": "http://unitsofmeasure.org",
+          "unit": "hours"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

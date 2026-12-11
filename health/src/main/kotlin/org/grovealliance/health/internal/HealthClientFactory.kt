@@ -10,8 +10,8 @@ package org.grovealliance.health.internal
 import androidx.health.connect.client.HealthConnectClient
 import org.grovealliance.core.Standard
 import org.grovealliance.core.coroutines.Concurrency
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.core.lifecycle.AppLifecycle
-import org.grovealliance.core.time.TimeProvider
 import org.grovealliance.health.HealthConstraint
 import org.grovealliance.storage.local.LocalStorage
 

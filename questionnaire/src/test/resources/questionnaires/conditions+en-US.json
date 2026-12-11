@@ -1,0 +1,198 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "conditions",
+  "url": "https://grovealliance.org/fhir/Questionnaire/conditions",
+  "version": "1.0.0",
+  "name": "Conditions",
+  "title": "Conditions",
+  "status": "active",
+  "language": "en-US",
+  "item": [
+    {
+      "linkId": "intro",
+      "type": "display",
+      "text": "A few questions about your year."
+    },
+    {
+      "linkId": "traveled",
+      "type": "boolean",
+      "text": "Did you travel abroad this year?"
+    },
+    {
+      "linkId": "moved",
+      "type": "boolean",
+      "text": "Did you move house this year?"
+    },
+    {
+      "linkId": "new-job",
+      "type": "boolean",
+      "text": "Did you start a new job this year?"
+    },
+    {
+      "linkId": "tell-more",
+      "type": "boolean",
+      "text": "Would you like to tell us more about it?",
+      "enableBehavior": "any",
+      "enableWhen": [
+        {
+          "question": "traveled",
+          "operator": "=",
+          "answerBoolean": true
+        },
+        {
+          "question": "moved",
+          "operator": "=",
+          "answerBoolean": true
+        },
+        {
+          "question": "new-job",
+          "operator": "=",
+          "answerBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "tell-more-detail",
+      "type": "boolean",
+      "text": "Was it a good change?",
+      "enableWhen": [
+        {
+          "question": "tell-more",
+          "operator": "=",
+          "answerBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "all-clear",
+      "type": "display",
+      "text": "A quiet year, then.",
+      "enableBehavior": "all",
+      "enableWhen": [
+        {
+          "question": "traveled",
+          "operator": "=",
+          "answerBoolean": false
+        },
+        {
+          "question": "moved",
+          "operator": "=",
+          "answerBoolean": false
+        },
+        {
+          "question": "new-job",
+          "operator": "=",
+          "answerBoolean": false
+        }
+      ]
+    },
+    {
+      "linkId": "hobbies",
+      "type": "group",
+      "text": "Hobbies",
+      "item": [
+        {
+          "linkId": "hobby",
+          "type": "choice",
+          "text": "Which hobby do you spend the most time on?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "check-box"
+                  }
+                ]
+              }
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "reading",
+                "display": "Reading"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "sports",
+                "display": "Sports"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "music",
+                "display": "Music"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "none",
+                "display": "None of these"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "sports-kind",
+          "type": "choice",
+          "text": "Which sport do you do?",
+          "enableWhen": [
+            {
+              "question": "hobby",
+              "operator": "=",
+              "answerCoding": {
+                "system": "urn:grove:sample",
+                "code": "sports"
+              }
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "football",
+                "display": "Football"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "tennis",
+                "display": "Tennis"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "other-sport",
+                "display": "Another sport"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "hobby-weekly",
+          "type": "boolean",
+          "text": "Do you spend time on it every week?",
+          "enableWhen": [
+            {
+              "question": "hobby",
+              "operator": "!=",
+              "answerCoding": {
+                "system": "urn:grove:sample",
+                "code": "none"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

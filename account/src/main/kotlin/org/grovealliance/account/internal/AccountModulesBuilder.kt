@@ -23,14 +23,14 @@ import org.grovealliance.account.internal.screen.AccountSheetController
 import org.grovealliance.account.internal.screen.AccountSignUpSheetController
 import org.grovealliance.core.Configuration
 import org.grovealliance.core.ConfigurationBuilder
-import org.grovealliance.core.DependenciesGraph
+import org.grovealliance.core.DependencyFactory
 import org.grovealliance.core.viewmodel.viewModel
 
 /**
  * Registers the necessary account related modules for Grove based on the provided configuration.
  */
 internal class AccountModulesBuilder internal constructor(
-    private val service: DependenciesGraph.() -> AccountService,
+    private val service: DependencyFactory<AccountService>,
     private val storageProvider: AccountStorageProvider?,
     private val initialDetails: AccountDetails?,
     private val codecConfig: AccountDetailsCodecConfig,

@@ -7,7 +7,7 @@
 
 package org.grovealliance.study.internal
 
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.scheduler.RecurrenceEnd
 import org.grovealliance.scheduler.Schedule
 import org.grovealliance.scheduler.ScheduleCalculator

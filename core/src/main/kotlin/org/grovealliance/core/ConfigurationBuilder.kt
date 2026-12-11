@@ -30,7 +30,7 @@ class ConfigurationBuilder internal constructor(private val standard: Standard) 
      */
     inline fun <reified M : Module> module(
         identifier: String? = null,
-        noinline factory: DependenciesGraph.() -> M,
+        noinline factory: DependencyFactory<M>,
     ) {
         registry.register(key = DependencyKey(identifier = identifier), factory = factory)
     }
@@ -57,7 +57,7 @@ class ConfigurationBuilder internal constructor(private val standard: Standard) 
      */
     inline fun <reified T : Any> singleton(
         identifier: String? = null,
-        noinline factory: DependenciesGraph.() -> T,
+        noinline factory: DependencyFactory<T>,
     ) {
         registry.register(key = DependencyKey(identifier = identifier), factory = factory)
     }
@@ -81,7 +81,7 @@ class ConfigurationBuilder internal constructor(private val standard: Standard) 
      */
     inline fun <reified T : Any> factory(
         identifier: String? = null,
-        noinline factory: DependenciesGraph.() -> T,
+        noinline factory: DependencyFactory<T>,
     ) {
         registry.registerTransient(key = DependencyKey(identifier = identifier), factory = factory)
     }

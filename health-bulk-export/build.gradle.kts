@@ -20,10 +20,10 @@ dependencies {
 
     implementation(project(":core-coroutines"))
     implementation(project(":core-logging"))
-    implementation(project(":core-time"))
+    implementation(project(":core-foundation"))
     implementation(project(":storage-local"))
 
     testImplementation(project(":testing-concurrency"))
-    testImplementation(testFixtures(project(":core-time")))
+    testImplementation(testFixtures(project(":core-foundation")))
     testImplementation(testFixtures(project(":storage-local")))
 }

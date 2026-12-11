@@ -32,6 +32,7 @@ SYNCED_PATHS = {
     "catalog/exchange-protocol.json": "fhir-contract/src/test/resources/grove-fhir/exchange-protocol.json",
     "Conformance/corpora/mobile-exchange": "fhir-contract/src/test/resources/grove-fhir/corpora/mobile-exchange",
     "Conformance/corpora/mobile-semantics": "health-fhir/src/test/resources/grove-fhir/corpora/mobile-semantics",
+    "questionnaire/fixtures/pairs/valid": "questionnaire/src/test/resources/grove-fhir/pairs/valid",
 }
 
 # Each generator writes Kotlin from the grove-fhir checkout: (script, arguments, output file).

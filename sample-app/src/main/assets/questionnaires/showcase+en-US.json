@@ -1,0 +1,818 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "showcase",
+  "url": "https://grovealliance.org/fhir/Questionnaire/showcase",
+  "version": "1.0.0",
+  "name": "Showcase",
+  "title": "Questionnaire Showcase",
+  "status": "active",
+  "language": "en-US",
+  "purpose": "Shows every kind of question the questionnaire screen supports.",
+  "item": [
+    {
+      "linkId": "welcome",
+      "text": "Welcome",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Welcome"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "welcome-intro",
+          "type": "display",
+          "text": "This questionnaire shows each kind of question. Answer as you like: nothing is stored.\n\nRequired questions are marked, and Continue tells you what still needs an answer."
+        },
+        {
+          "linkId": "name",
+          "type": "string",
+          "text": "What should we call you?",
+          "required": true,
+          "prefix": "1."
+        }
+      ]
+    },
+    {
+      "linkId": "custom",
+      "text": "Custom questions",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Custom"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "sleep-duration",
+          "type": "quantity",
+          "text": "How long did you sleep last night?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://grovealliance.org/fhir/CodeSystem/item-control",
+                    "code": "hours-and-minutes"
+                  }
+                ]
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "min",
+                "display": "min"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "short-sleep-display",
+          "type": "display",
+          "text": "Most adults need at least 7 hours of sleep.",
+          "enableWhen": [
+            {
+              "question": "sleep-duration",
+              "operator": "<",
+              "answerQuantity": {
+                "value": 420,
+                "system": "http://unitsofmeasure.org",
+                "code": "min"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "choices",
+      "text": "Choices",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Choices"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "feeling-good",
+          "type": "boolean",
+          "text": "Are you feeling good today?",
+          "required": true
+        },
+        {
+          "linkId": "favorite-season",
+          "type": "open-choice",
+          "text": "Which season do you like most?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel",
+              "valueString": "Another answer"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "spring",
+                "display": "Spring"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "summer",
+                "display": "Summer"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "autumn",
+                "display": "Autumn"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "winter",
+                "display": "Winter"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "activities",
+          "type": "choice",
+          "repeats": true,
+          "text": "Which activities did you do this week?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-minOccurs",
+              "valueInteger": 1
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs",
+              "valueInteger": 3
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "walking",
+                "display": "Walking"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "running",
+                "display": "Running"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "cycling",
+                "display": "Cycling"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "swimming",
+                "display": "Swimming"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "none",
+                "display": "None of these"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive",
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "energy",
+          "type": "choice",
+          "text": "How is your energy, from 1 (low) to 5 (high)?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation",
+              "valueCode": "horizontal"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "1",
+                "display": "1"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                  "valueDecimal": 1
+                }
+              ]
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "2",
+                "display": "2"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                  "valueDecimal": 2
+                }
+              ]
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "3",
+                "display": "3"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                  "valueDecimal": 3
+                }
+              ]
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "4",
+                "display": "4"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                  "valueDecimal": 4
+                }
+              ]
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "5",
+                "display": "5"
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                  "valueDecimal": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "sleep-quality",
+          "type": "choice",
+          "text": "How did you sleep last night?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "drop-down"
+                  }
+                ]
+              }
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "very-poor",
+                "display": "Very poorly"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "poor",
+                "display": "Poorly"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "fair",
+                "display": "Fairly well"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "good",
+                "display": "Well"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "very-good",
+                "display": "Very well"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "country",
+          "type": "choice",
+          "text": "Which country do you live in?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "autocomplete"
+                  }
+                ]
+              }
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "argentina",
+                "display": "Argentina"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "australia",
+                "display": "Australia"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "austria",
+                "display": "Austria"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "belgium",
+                "display": "Belgium"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "brazil",
+                "display": "Brazil"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "canada",
+                "display": "Canada"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "chile",
+                "display": "Chile"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "denmark",
+                "display": "Denmark"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "finland",
+                "display": "Finland"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "france",
+                "display": "France"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "germany",
+                "display": "Germany"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "india",
+                "display": "India"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "ireland",
+                "display": "Ireland"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "italy",
+                "display": "Italy"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "japan",
+                "display": "Japan"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "mexico",
+                "display": "Mexico"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "netherlands",
+                "display": "Netherlands"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "norway",
+                "display": "Norway"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "portugal",
+                "display": "Portugal"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "spain",
+                "display": "Spain"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "sweden",
+                "display": "Sweden"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "switzerland",
+                "display": "Switzerland"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "united-kingdom",
+                "display": "United Kingdom"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "united-states",
+                "display": "United States"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "numbers",
+      "text": "Numbers",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Numbers"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "steps",
+          "type": "integer",
+          "text": "How many steps did you walk yesterday?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 0
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 100000
+            }
+          ]
+        },
+        {
+          "linkId": "body",
+          "type": "group",
+          "text": "Body measurements",
+          "item": [
+            {
+              "linkId": "height",
+              "type": "decimal",
+              "text": "How tall are you?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                  "valueCoding": {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "cm",
+                    "display": "cm"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxDecimalPlaces",
+                  "valueInteger": 1
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueDecimal": 50
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueDecimal": 250
+                }
+              ]
+            },
+            {
+              "linkId": "weight",
+              "type": "quantity",
+              "text": "How much do you weigh?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                  "valueCoding": {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "kg",
+                    "display": "kg"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                  "valueCoding": {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "[lb_av]",
+                    "display": "lb"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "stress",
+          "type": "integer",
+          "text": "How stressed do you feel, from 0 to 100?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "slider"
+                  }
+                ]
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue",
+              "valueInteger": 10
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 0
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "text",
+      "text": "Text",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Text"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "email",
+          "type": "string",
+          "text": "What is your email address?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-keyboard",
+              "valueCoding": {
+                "code": "email"
+              }
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/regex",
+              "valueString": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+            }
+          ]
+        },
+        {
+          "linkId": "phone",
+          "type": "string",
+          "text": "What is your phone number?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-keyboard",
+              "valueCoding": {
+                "code": "phone"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "website",
+          "type": "url",
+          "text": "Do you have a personal website?"
+        },
+        {
+          "linkId": "notes",
+          "type": "text",
+          "text": "Is there anything else you'd like to tell us?",
+          "maxLength": 500,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+              "valueInteger": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "dates",
+      "text": "Dates and times",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Dates"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "birth-date",
+          "type": "date",
+          "text": "When were you born?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueDate": "1900-01-01"
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueDate": "2025-12-31"
+            }
+          ]
+        },
+        {
+          "linkId": "bedtime",
+          "type": "time",
+          "text": "When do you usually go to bed?"
+        },
+        {
+          "linkId": "last-workout",
+          "type": "dateTime",
+          "text": "When did you last work out?"
+        }
+      ]
+    },
+    {
+      "linkId": "follow-up",
+      "text": "Follow-up",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Follow-up"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "has-pet",
+          "type": "boolean",
+          "text": "Do you have a pet?",
+          "required": true
+        },
+        {
+          "linkId": "pet-kind",
+          "type": "choice",
+          "text": "What kind of pet do you have?",
+          "required": true,
+          "enableWhen": [
+            {
+              "question": "has-pet",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "dog",
+                "display": "Dog"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "cat",
+                "display": "Cat"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "urn:grove:sample",
+                "code": "other-pet",
+                "display": "Another animal"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "no-pet-display",
+          "type": "display",
+          "text": "No pet? Then you're done. Thanks for trying the showcase!",
+          "enableWhen": [
+            {
+              "question": "has-pet",
+              "operator": "=",
+              "answerBoolean": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

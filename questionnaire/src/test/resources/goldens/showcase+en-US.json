@@ -1,0 +1,288 @@
+{
+    "resourceType": "QuestionnaireResponse",
+    "meta": {
+        "profile": [
+            "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response"
+        ]
+    },
+    "language": "en-US",
+    "extension": [
+        {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-completionMode",
+            "valueCodeableConcept": {
+                "coding": [
+                    {
+                        "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationMode",
+                        "code": "ELECTRONIC",
+                        "display": "electronic data"
+                    }
+                ]
+            }
+        }
+    ],
+    "identifier": {
+        "system": "https://grovealliance.org/fhir/Questionnaire/showcase"
+    },
+    "questionnaire": "https://grovealliance.org/fhir/Questionnaire/showcase|1.0.0",
+    "status": "completed",
+    "authored": "2026-01-01T13:00:00+01:00",
+    "item": [
+        {
+            "linkId": "welcome",
+            "text": "Welcome",
+            "item": [
+                {
+                    "linkId": "name",
+                    "text": "What should we call you?",
+                    "answer": [
+                        {
+                            "valueString": "answer"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "linkId": "choices",
+            "text": "Choices",
+            "item": [
+                {
+                    "linkId": "feeling-good",
+                    "text": "Are you feeling good today?",
+                    "answer": [
+                        {
+                            "valueBoolean": true
+                        }
+                    ]
+                },
+                {
+                    "linkId": "favorite-season",
+                    "text": "Which season do you like most?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "system": "urn:grove:sample",
+                                "code": "spring",
+                                "display": "Spring"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "activities",
+                    "text": "Which activities did you do this week?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "system": "urn:grove:sample",
+                                "code": "walking",
+                                "display": "Walking"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "energy",
+                    "text": "How is your energy, from 1 (low) to 5 (high)?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "extension": [
+                                    {
+                                        "url": "http://hl7.org/fhir/StructureDefinition/itemWeight",
+                                        "valueDecimal": 1.0
+                                    }
+                                ],
+                                "system": "urn:grove:sample",
+                                "code": "1",
+                                "display": "1"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "sleep-quality",
+                    "text": "How did you sleep last night?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "system": "urn:grove:sample",
+                                "code": "very-poor",
+                                "display": "Very poorly"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "country",
+                    "text": "Which country do you live in?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "system": "urn:grove:sample",
+                                "code": "argentina",
+                                "display": "Argentina"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "linkId": "numbers",
+            "text": "Numbers",
+            "item": [
+                {
+                    "linkId": "steps",
+                    "text": "How many steps did you walk yesterday?",
+                    "answer": [
+                        {
+                            "valueInteger": 0
+                        }
+                    ]
+                },
+                {
+                    "linkId": "body",
+                    "text": "Body measurements",
+                    "item": [
+                        {
+                            "linkId": "height",
+                            "text": "How tall are you?",
+                            "answer": [
+                                {
+                                    "valueDecimal": 50.0
+                                }
+                            ]
+                        },
+                        {
+                            "linkId": "weight",
+                            "text": "How much do you weigh?",
+                            "answer": [
+                                {
+                                    "valueQuantity": {
+                                        "value": 70.0,
+                                        "unit": "kg",
+                                        "system": "http://unitsofmeasure.org",
+                                        "code": "kg"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "linkId": "stress",
+                    "text": "How stressed do you feel, from 0 to 100?",
+                    "answer": [
+                        {
+                            "valueInteger": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "linkId": "text",
+            "text": "Text",
+            "item": [
+                {
+                    "linkId": "email",
+                    "text": "What is your email address?",
+                    "answer": [
+                        {
+                            "valueString": "answer"
+                        }
+                    ]
+                },
+                {
+                    "linkId": "phone",
+                    "text": "What is your phone number?",
+                    "answer": [
+                        {
+                            "valueString": "answer"
+                        }
+                    ]
+                },
+                {
+                    "linkId": "website",
+                    "text": "Do you have a personal website?",
+                    "answer": [
+                        {
+                            "valueUri": "https://example.org"
+                        }
+                    ]
+                },
+                {
+                    "linkId": "notes",
+                    "text": "Is there anything else you'd like to tell us?",
+                    "answer": [
+                        {
+                            "valueString": "answer"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "linkId": "dates",
+            "text": "Dates and times",
+            "item": [
+                {
+                    "linkId": "birth-date",
+                    "text": "When were you born?",
+                    "answer": [
+                        {
+                            "valueDate": "2026-01-01"
+                        }
+                    ]
+                },
+                {
+                    "linkId": "bedtime",
+                    "text": "When do you usually go to bed?",
+                    "answer": [
+                        {
+                            "valueTime": "10:00:00"
+                        }
+                    ]
+                },
+                {
+                    "linkId": "last-workout",
+                    "text": "When did you last work out?",
+                    "answer": [
+                        {
+                            "valueDateTime": "2026-01-01T10:00:00+01:00"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "linkId": "follow-up",
+            "text": "Follow-up",
+            "item": [
+                {
+                    "linkId": "has-pet",
+                    "text": "Do you have a pet?",
+                    "answer": [
+                        {
+                            "valueBoolean": true
+                        }
+                    ]
+                },
+                {
+                    "linkId": "pet-kind",
+                    "text": "What kind of pet do you have?",
+                    "answer": [
+                        {
+                            "valueCoding": {
+                                "system": "urn:grove:sample",
+                                "code": "dog",
+                                "display": "Dog"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

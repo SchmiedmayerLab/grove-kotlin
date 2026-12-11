@@ -8,7 +8,7 @@
 package org.grovealliance.scheduler.internal
 
 import kotlinx.serialization.Serializable
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.scheduler.NotificationThread
 import org.grovealliance.scheduler.NotificationTime
 import org.grovealliance.scheduler.SchedulerNotificationsConfiguration

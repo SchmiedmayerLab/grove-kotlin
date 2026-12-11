@@ -75,6 +75,14 @@ class HomeViewModel(
 
                 add(
                     ModuleEntryCard(
+                        title = StringResource("Questionnaire"),
+                        description = StringResource("Answer a FHIR questionnaire page by page and submit its response."),
+                        onClick = { navigator.navigateTo(NavigationEvent.Questionnaire) }
+                    ),
+                )
+
+                add(
+                    ModuleEntryCard(
                         title = StringResource("License"),
                         description = StringResource("Explore the third-party software this app is built with."),
                         onClick = { navigator.navigateTo(NavigationEvent.LicenseInformation) }

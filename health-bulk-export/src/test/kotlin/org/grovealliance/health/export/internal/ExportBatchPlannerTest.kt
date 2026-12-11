@@ -9,7 +9,7 @@ package org.grovealliance.health.export.internal
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
-import org.grovealliance.core.time.FakeTimeProvider
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.health.RecordType
 import org.grovealliance.health.export.ExportSessionBatchSize
 import org.grovealliance.health.export.ExportSessionStartDate

@@ -6,10 +6,14 @@
 #
 # SPDX-License-Identifier: MIT
 #
-# Validates the resources the Health Connect adapter emits with the official HL7 FHIR Validator, against
-# the Mobile and Health Connect packages of the grove-fhir release pinned in gradle.properties.
+# Validates the resources Grove emits with the official HL7 FHIR Validator, against the packages of the
+# grove-fhir release pinned in gradle.properties:
 #
-#   Scripts/validate-fhir-conformance.sh
+#   health-connect  the Health Connect adapter's resources, against the Mobile and Health Connect packages
+#   questionnaire   the responses the questionnaire module submits for the questionnaire guide's sample
+#                   pair, against the Questionnaire package, and each pair with the guide's pair validator
+#
+#   Scripts/validate-fhir-conformance.sh [health-connect|questionnaire|all]
 #
 # GROVE_FHIR_GUIDES names an existing grove-fhir checkout at the pinned commit; without it, the pinned
 # commit is cloned into .fhir/grove-fhir. The validator and the packages are downloaded once and
@@ -20,6 +24,30 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+COMPONENT="${1:-all}"
+if [ "$COMPONENT" = "all" ]; then
+    for component in health-connect questionnaire; do
+        "$0" "$component"
+    done
+    exit 0
+fi
+
+case "$COMPONENT" in
+    health-connect)
+        GUIDE_NAMES=(mobile health-connect)
+        OUT="$(pwd)/health-fhir/build/conformance-fixtures/health-connect"
+        ;;
+    questionnaire)
+        GUIDE_NAMES=(questionnaire)
+        FIXTURES="$(pwd)/questionnaire/build/conformance-fixtures/questionnaire"
+        OUT="$FIXTURES/resources"
+        ;;
+    *)
+        echo "error: unsupported FHIR conformance component '$COMPONENT'" >&2
+        exit 2
+        ;;
+esac
+
 PYTHON="${PYTHON:-python3}"
 if ! "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
     echo "error: $("$PYTHON" --version 2>&1) is older than the Python 3.10 grove-fhir's scripts need; set PYTHON" >&2
@@ -29,8 +57,6 @@ fi
 PINNED_VERSION="$(grep '^groveFhir.version=' gradle.properties | cut -d= -f2)"
 PINNED_COMMIT="$(grep '^groveFhir.commit=' gradle.properties | cut -d= -f2)"
 GUIDES="${GROVE_FHIR_GUIDES:-$(pwd)/.fhir/grove-fhir}"
-GUIDE_NAMES=(mobile health-connect)
-OUT="$(pwd)/health-fhir/build/conformance-fixtures/health-connect"
 
 if [ ! -d "$GUIDES" ]; then
     echo "==> cloning grove-fhir $PINNED_VERSION"
@@ -65,17 +91,26 @@ echo "==> installing the ${GUIDE_NAMES[*]} packages of the grove-fhir $PINNED_VE
     --guides "$GUIDES" --release "$PINNED_VERSION" --commit "$PINNED_COMMIT" \
     --fhir-home "$FHIR_HOME" "${GUIDE_NAMES[@]}"
 
-echo "==> emitting Health Connect resources"
-rm -rf "$OUT"
-./gradlew --quiet :health-fhir:testDebugUnitTest --tests '*SemanticVectorTest*' --rerun
+case "$COMPONENT" in
+    health-connect)
+        echo "==> emitting Health Connect resources"
+        rm -rf "$OUT"
+        ./gradlew --quiet :health-fhir:testDebugUnitTest --tests '*SemanticVectorTest*' --rerun
 
-# A sleep session converts to its stages alone, as the HealthKit adapter converts sleep. The Health
-# Connect contract also requires a sleep-duration summary but defines no rule for its value, and its
-# producer validator refuses a session without one, so that output is not validated here.
-for excluded in sleep-stage; do
-    echo "    not validated: $excluded (the contract requires a sleep-duration summary the adapter doesn't emit)"
-    rm -f "$OUT/$excluded.json"
-done
+        # A sleep session converts to its stages alone, as the HealthKit adapter converts sleep. The Health
+        # Connect contract also requires a sleep-duration summary but defines no rule for its value, and its
+        # producer validator refuses a session without one, so that output is not validated here.
+        for excluded in sleep-stage; do
+            echo "    not validated: $excluded (the contract requires a sleep-duration summary the adapter doesn't emit)"
+            rm -f "$OUT/$excluded.json"
+        done
+        ;;
+    questionnaire)
+        echo "==> emitting questionnaire responses"
+        rm -rf "$FIXTURES"
+        ./gradlew --quiet :questionnaire:testDebugUnitTest --tests '*QuestionnaireConformanceFixtureTest*' --rerun
+        ;;
+esac
 count=$(find "$OUT" -name '*.json' | wc -l | tr -d ' ')
 if [ "$count" -eq 0 ]; then
     echo "error: the tests wrote no resources to $OUT" >&2
@@ -105,3 +140,20 @@ GROVE_FHIR_HOME_OVERRIDE="$FHIR_HOME" "$PYTHON" "$GUIDES/Scripts/validate-produc
     --validator "$VALIDATOR" \
     "${package_arguments[@]}" \
     --allow-example-urls
+
+if [ "$COMPONENT" = "questionnaire" ]; then
+    echo "==> validating each Questionnaire/Response pair with the guide's pair validator"
+    for pair in "$FIXTURES"/pairs/*/; do
+        value_sets=()
+        for value_set in "$pair"value-set-*.json; do
+            [ -f "$value_set" ] && value_sets+=(--value-set "$value_set")
+        done
+        echo "    $(basename "$pair")"
+        "$PYTHON" "$GUIDES/Scripts/validate-questionnaire.py" \
+            --questionnaire "$pair/questionnaire.json" \
+            --response "$pair/response.json" \
+            ${value_sets[@]+"${value_sets[@]}"}
+    done
+fi
+
+echo "OK: the $COMPONENT resources conform to the grove-fhir $PINNED_VERSION guides."

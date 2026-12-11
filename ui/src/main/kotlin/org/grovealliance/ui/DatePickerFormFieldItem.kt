@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,10 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.grovealliance.resources.Strings
 import org.grovealliance.ui.theme.GroveTheme
 import org.grovealliance.ui.theme.TextStyles
 import org.grovealliance.ui.theme.ThemePreviews
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 data class DatePickerFormFieldItem(
     val placeholder: StringResource?,
@@ -74,11 +78,22 @@ fun DatePickerFormFieldItemComposable(
         }
     }
     if (showDatePicker) {
-        DatePickerDialog(
-            onDateSelected = onValueChange,
-            onDismiss = { showDatePicker = false },
-            selectableDatesPredicate = selectableDates,
-        )
+        val dialog = remember(selectableDates, onValueChange) {
+            DatePickerDialog(
+                selection = null,
+                displayedMonth = LocalDate.now(),
+                selectableDates = object : SelectableDates {
+                    override fun isSelectableDate(
+                        utcTimeMillis: Long,
+                    ): Boolean = selectableDates(Instant.ofEpochMilli(utcTimeMillis))
+                },
+                confirmTitle = StringResource(Strings.date_picker_confirm_button_title),
+                dismissTitle = StringResource(Strings.date_picker_dismiss_button_title),
+                onSelect = { onValueChange(it.atStartOfDay(ZoneOffset.UTC).toInstant()) },
+                onDismiss = { showDatePicker = false },
+            )
+        }
+        dialog.Dialog(Modifier)
     }
 }
 

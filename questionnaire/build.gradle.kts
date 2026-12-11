@@ -4,38 +4,43 @@
 // SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
 //
 // SPDX-License-Identifier: MIT
+//
 
 plugins {
     alias(libs.plugins.grove.library)
-    alias(libs.plugins.grove.compose)
     alias(libs.plugins.grove.desugaring)
+    alias(libs.plugins.grove.compose)
 }
 
 android {
     namespace = "org.grovealliance.questionnaire"
-
-    buildTypes {
-        debug {
-            // JaCoCo cannot instrument the HAPI FHIR 6.0.22 jars: mergeExtDex fails with
-            // "Execution failed for JacocoTransform". Re-enable once HAPI FHIR is upgraded.
-            enableAndroidTestCoverage = false
-        }
+    testFixtures { enable = true }
+    testOptions.unitTests.all {
+        it.systemProperty(
+            "questionnaire.goldens.record",
+            providers.gradleProperty("questionnaire.goldens.record").getOrElse("false"),
+        )
     }
 }
 
 dependencies {
-    api(libs.android.fhir.data.capture)
+    api(project(":core"))
+    implementation(project(":foundation"))
+    implementation(project(":fhir-contract"))
+    implementation(project(":fhir-path"))
+    api(libs.fhir.model.r4)
+    implementation(libs.kotlinx.serialization.json)
 
     implementation(project(":core-coroutines"))
+    implementation(project(":core-foundation"))
+    implementation(project(":core-logging"))
+    implementation(project(":core-viewmodel"))
+    api(project(":ui-questionnaire"))
 
-    api(project(":ui"))
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.runtime)
 
-    implementation(libs.androidx.fragment.compose)
-    androidTestImplementation(project(":testing-ui"))
-}
-
-configurations.configureEach {
-    resolutionStrategy {
-        force(libs.guava)
-    }
+    testImplementation(project(":testing-concurrency"))
+    testImplementation(project(":testing-core"))
+    testImplementation(testFixtures(project(":core-foundation")))
 }

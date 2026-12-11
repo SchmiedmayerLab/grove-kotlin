@@ -9,7 +9,7 @@ package org.grovealliance.account
 
 import org.grovealliance.account.internal.AccountModulesBuilder
 import org.grovealliance.core.ConfigurationBuilder
-import org.grovealliance.core.DependenciesGraph
+import org.grovealliance.core.DependencyFactory
 import org.grovealliance.core.GroveDsl
 
 /**
@@ -42,9 +42,8 @@ import org.grovealliance.core.GroveDsl
  * @param codecConfig Optional configuration for encoding/decoding account details when using an [AccountStorageProvider].
  * @param configuration DSL to declare configured account keys and their requirements.
  */
-@GroveDsl
 fun ConfigurationBuilder.accountConfiguration(
-    service: DependenciesGraph.() -> AccountService,
+    service: DependencyFactory<AccountService>,
     storageProvider: AccountStorageProvider? = null,
     initialDetails: AccountDetails? = null,
     codecConfig: AccountDetailsCodecConfig = AccountDetailsCodecConfig(),

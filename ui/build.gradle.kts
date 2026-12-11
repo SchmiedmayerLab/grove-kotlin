@@ -20,6 +20,8 @@ dependencies {
     api(project(":resources"))
     api(project(":ui-theme"))
     api(project(":core-coroutines"))
+    api(libs.navigation3.runtime)
+    api(libs.navigation3.ui)
 
     implementation(project(":foundation"))
     androidTestImplementation(project(":testing-ui"))

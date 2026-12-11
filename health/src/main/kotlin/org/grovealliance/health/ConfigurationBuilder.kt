@@ -9,7 +9,6 @@ package org.grovealliance.health
 
 import org.grovealliance.core.ApplicationModule
 import org.grovealliance.core.ConfigurationBuilder
-import org.grovealliance.core.GroveDsl
 import org.grovealliance.core.coroutines.Concurrency
 import org.grovealliance.health.internal.DefaultHealthClientFactory
 import org.grovealliance.health.internal.DefaultHealthConnectSdk
@@ -23,7 +22,6 @@ import org.grovealliance.health.internal.HealthModuleConfiguration
 /**
  * Convenience for registering the [Health] module to the Grove configuration.
  */
-@GroveDsl
 fun ConfigurationBuilder.health(block: HealthConfigurationScope.() -> Unit) {
     val scope = HealthConfigurationScope().apply(block)
 

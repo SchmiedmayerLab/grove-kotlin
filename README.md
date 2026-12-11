@@ -27,9 +27,9 @@ Grove is an ecosystem of modules. An application picks the ones it needs — acc
 | --- | --- |
 | [`core`](core/) | Primitives and Kotlin extensions the other modules build on. |
 | [`core-coroutines`](core-coroutines/) | Dispatchers and scopes, injectable so tests control them. |
+| [`core-foundation`](core-foundation/) | Replaceable ambient providers: the current locale, the clock and date formatting, with fakes tests can drive. |
 | [`core-lifecycle`](core-lifecycle/) | Android lifecycle helpers. |
 | [`core-logging`](core-logging/) | The logger every module writes through. |
-| [`core-time`](core-time/) | Clocks and date handling that tests can drive. |
 | [`core-viewmodel`](core-viewmodel/) | ViewModel plumbing shared across features. |
 | [`firebase`](firebase/) | Initialization of the default Firebase app, eager or deferred. |
 | [`foundation`](foundation/) | Serialization and shared data types. |
@@ -63,6 +63,7 @@ Grove is an ecosystem of modules. An application picks the ones it needs — acc
 | --- | --- |
 | [`ui`](ui/) | The design system: layouts, controls, and app chrome. |
 | [`ui-account`](ui-account/) | Account screens. |
+| [`ui-questionnaire`](ui-questionnaire/) | Questionnaire rows and page layout. |
 | [`ui-scheduler`](ui-scheduler/) | Schedule and task screens. |
 | [`ui-theme`](ui-theme/) | Typography, colors, and theming. |
 | [`ui-validation`](ui-validation/) | Input validation and its presentation. |

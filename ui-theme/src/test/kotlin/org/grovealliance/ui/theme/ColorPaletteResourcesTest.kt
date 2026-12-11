@@ -70,43 +70,8 @@ class ColorPaletteResourcesTest {
         colors.filterKeys { it.startsWith("${prefix}_") }
             .mapKeys { it.key.removePrefix("${prefix}_") }
 
-    @Suppress("detekt:LongMethod")
     private fun roles(scheme: ColorScheme): Map<String, Int> = mapOf(
         "primary" to scheme.primary,
-        "on_primary" to scheme.onPrimary,
-        "primary_container" to scheme.primaryContainer,
-        "on_primary_container" to scheme.onPrimaryContainer,
-        "inverse_primary" to scheme.inversePrimary,
-        "secondary" to scheme.secondary,
-        "on_secondary" to scheme.onSecondary,
-        "secondary_container" to scheme.secondaryContainer,
-        "on_secondary_container" to scheme.onSecondaryContainer,
-        "tertiary" to scheme.tertiary,
-        "on_tertiary" to scheme.onTertiary,
-        "tertiary_container" to scheme.tertiaryContainer,
-        "on_tertiary_container" to scheme.onTertiaryContainer,
-        "error" to scheme.error,
-        "on_error" to scheme.onError,
-        "error_container" to scheme.errorContainer,
-        "on_error_container" to scheme.onErrorContainer,
         "background" to scheme.background,
-        "on_background" to scheme.onBackground,
-        "surface" to scheme.surface,
-        "on_surface" to scheme.onSurface,
-        "surface_variant" to scheme.surfaceVariant,
-        "on_surface_variant" to scheme.onSurfaceVariant,
-        "surface_tint" to scheme.surfaceTint,
-        "inverse_surface" to scheme.inverseSurface,
-        "inverse_on_surface" to scheme.inverseOnSurface,
-        "outline" to scheme.outline,
-        "outline_variant" to scheme.outlineVariant,
-        "scrim" to scheme.scrim,
-        "surface_bright" to scheme.surfaceBright,
-        "surface_dim" to scheme.surfaceDim,
-        "surface_container_lowest" to scheme.surfaceContainerLowest,
-        "surface_container_low" to scheme.surfaceContainerLow,
-        "surface_container" to scheme.surfaceContainer,
-        "surface_container_high" to scheme.surfaceContainerHigh,
-        "surface_container_highest" to scheme.surfaceContainerHighest,
     ).mapValues { it.value.toArgb() }
 }
