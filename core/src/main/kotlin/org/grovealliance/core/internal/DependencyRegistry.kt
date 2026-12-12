@@ -10,6 +10,7 @@ package org.grovealliance.core.internal
 import org.grovealliance.core.Configuration
 import org.grovealliance.core.ConfigurationImpl
 import org.grovealliance.core.DependenciesGraph
+import org.grovealliance.core.DependencyFactory
 import org.grovealliance.core.Module
 import java.util.concurrent.ConcurrentHashMap
 
@@ -37,23 +38,23 @@ internal class DependencyRegistry {
      * Lazy factories – evaluated once, result cached in [instances].
      * Covers [Module] registrations and [org.grovealliance.core.ConfigurationBuilder.singleton].
      */
-    val factories = ConcurrentHashMap<DependencyKey<*>, DependenciesGraph.() -> Any>()
+    val factories = ConcurrentHashMap<DependencyKey<*>, DependencyFactory<Any>>()
 
     /**
      * Transient factories – evaluated on every [resolveDependency] call without caching.
      * Covers [org.grovealliance.core.ConfigurationBuilder.factory] registrations.
      */
-    val transientFactories = ConcurrentHashMap<DependencyKey<*>, DependenciesGraph.() -> Any>()
+    val transientFactories = ConcurrentHashMap<DependencyKey<*>, DependencyFactory<Any>>()
 
     /** Registers a lazy factory under [key]. */
     @PublishedApi
-    internal fun <T : Any> register(key: DependencyKey<T>, factory: DependenciesGraph.() -> T) {
+    internal fun <T : Any> register(key: DependencyKey<T>, factory: DependencyFactory<T>) {
         factories[key] = factory
     }
 
     /** Registers a transient factory under [key]. */
     @PublishedApi
-    internal fun <T : Any> registerTransient(key: DependencyKey<T>, factory: DependenciesGraph.() -> T) {
+    internal fun <T : Any> registerTransient(key: DependencyKey<T>, factory: DependencyFactory<T>) {
         transientFactories[key] = factory
     }
 

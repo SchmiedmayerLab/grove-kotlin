@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -60,12 +61,13 @@ fun GroveSearchFieldComposable(
     modifier: Modifier = Modifier,
     value: String,
     placeholder: String? = null,
+    containerColor: Color = Colors.surfaceContainerLowest,
     onValueChanged: (String) -> Unit,
 ) {
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(color = Colors.surfaceContainerLowest),
+            .background(color = containerColor),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -81,6 +83,7 @@ fun GroveSearchFieldComposable(
             value = value,
             placeholder = placeholder,
             showBorder = false,
+            containerColor = containerColor,
             imeAction = ImeAction.Search,
             onValueChanged = onValueChanged,
         )

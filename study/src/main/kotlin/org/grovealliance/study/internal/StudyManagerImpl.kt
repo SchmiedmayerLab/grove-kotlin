@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.grovealliance.core.foundation.LocaleProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.core.logging.groveLogger
-import org.grovealliance.core.time.TimeProvider
 import org.grovealliance.scheduler.AllowedCompletionPolicy
 import org.grovealliance.scheduler.InstantRange
 import org.grovealliance.scheduler.NotificationThread
@@ -67,13 +68,13 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
     private val mapper: StudyEnrollmentMapper,
     private val scope: CoroutineScope,
     private val healthCollector: StudyHealthCollector?,
-    environment: StudyEnvironment = StudyEnvironment(),
+    localeProvider: LocaleProvider,
 ) : StudyManager {
 
     private val logger by groveLogger()
 
     @Volatile
-    private var preferredLocale: Locale = environment.preferredLocale
+    private var preferredLocale: Locale = localeProvider.getCurrentLocale()
     private val zone: ZoneId = timeProvider.currentZone()
     private val knownBundles = ConcurrentHashMap<UUID, StudyBundle>()
     private val healthConfigurationMutex = Mutex()

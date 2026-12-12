@@ -18,7 +18,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.google.common.truth.Truth.assertThat
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.resources.Strings
 import org.grovealliance.scheduler.internal.NotificationSchedulerImpl
 import org.grovealliance.scheduler.internal.PlannedNotification

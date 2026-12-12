@@ -23,7 +23,7 @@ dependencies {
     api(libs.androidx.fragment.ktx)
     implementation(project(":core-coroutines"))
     implementation(project(":core-lifecycle"))
-    implementation(project(":core-time"))
+    implementation(project(":core-foundation"))
     implementation(project(":storage-local"))
     implementation(libs.androidx.appcompat)
 
@@ -32,7 +32,7 @@ dependencies {
     testFixturesImplementation(libs.bundles.ktx.coroutines)
 
     testImplementation(project(":testing-concurrency"))
-    testImplementation(testFixtures(project(":core-time")))
+    testImplementation(testFixtures(project(":core-foundation")))
     testImplementation(testFixtures(project(":storage-local")))
     testImplementation(libs.androidx.health.connect.testing)
 }

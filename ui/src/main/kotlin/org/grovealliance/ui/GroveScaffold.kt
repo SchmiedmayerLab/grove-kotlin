@@ -11,6 +11,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +44,7 @@ import kotlinx.coroutines.flow.update
 import org.grovealliance.core.coroutines.CoroutinesLauncher
 import org.grovealliance.ui.GroveScaffoldState.Companion.invoke
 import org.grovealliance.ui.MutableGroveScaffoldState.Companion.invoke
+import org.grovealliance.ui.theme.Colors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -111,23 +114,41 @@ fun GroveScaffold(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val widgets by state.widgets.collectAsStateWithLifecycle()
-    val hasAppBar = widgets.appBar != null
-    Scaffold(
-        topBar = { widgets.appBar?.Content() }
-    ) { contentPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            backgroundContent()
+    val appBar = widgets.appBar
+    if (appBar == null) {
+        CompositionLocalProvider(LocalContentColor provides Colors.onBackground) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .systemBarsPadding()
-                    .consumeWindowInsets(contentPadding)
-                    .padding(top = if (hasAppBar && !widgets.ignoreAppBarPadding) GroveAppBarDefaults.expandedHeight else 0.dp),
-                content = content,
-            )
+                    .background(Colors.background)
+            ) {
+                backgroundContent()
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding(),
+                    content = content,
+                )
+            }
+        }
+    } else {
+        Scaffold(
+            topBar = { appBar.Content() }
+        ) { contentPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                backgroundContent()
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding()
+                        .consumeWindowInsets(contentPadding)
+                        .padding(top = if (widgets.ignoreAppBarPadding) 0.dp else GroveAppBarDefaults.expandedHeight),
+                    content = content,
+                )
+            }
         }
     }
 
@@ -504,8 +525,8 @@ private class MutableGroveScaffoldStateImpl(
     }
 
     private inner class BottomSheetContentWrapper(
-        private val content: BottomSheetComposableContent,
-    ) : BottomSheetComposableContent by content {
+        override val content: BottomSheetComposableContent,
+    ) : BottomSheetComposableContent by content, WrappedOverlay<BottomSheetComposableContent> {
         override val onDismiss: () -> Unit
             get() = {
                 isDismissingSheet.set(false)
@@ -521,8 +542,8 @@ private class MutableGroveScaffoldStateImpl(
     }
 
     private inner class DialogContentWrapper(
-        private val content: DialogComposableContent,
-    ) : DialogComposableContent by content {
+        override val content: DialogComposableContent,
+    ) : DialogComposableContent by content, WrappedOverlay<DialogComposableContent> {
         override val onDismiss: () -> Unit
             get() = {
                 // Only the dialog still shown is removed, so a late call from a replaced one keeps
@@ -537,6 +558,25 @@ private class MutableGroveScaffoldStateImpl(
         }
     }
 }
+
+private interface WrappedOverlay<T> {
+    val content: T
+}
+
+/**
+ * The bottom sheet shown, as passed to [MutableGroveScaffoldState.showBottomSheet], or `null` while
+ * none is shown.
+ */
+fun GroveScaffoldState.getBottomSheet(): BottomSheetComposableContent? = widgets.value.bottomSheet?.unwrap()
+
+/**
+ * The dialog shown, as passed to [MutableGroveScaffoldState.showDialog], or `null` while none is
+ * shown.
+ */
+fun GroveScaffoldState.getDialog(): DialogComposableContent? = widgets.value.dialog?.unwrap()
+
+@Suppress("UNCHECKED_CAST")
+private fun <T : Any> T.unwrap(): T = (this as? WrappedOverlay<T>)?.content ?: this
 
 @Composable
 private fun rememberLocalToast(toast: GroveToast?): LocalGroveToast {

@@ -1,0 +1,99 @@
+{
+    "resourceType": "QuestionnaireResponse",
+    "meta": {
+        "profile": [
+            "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response"
+        ]
+    },
+    "language": "en-US",
+    "extension": [
+        {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-completionMode",
+            "valueCodeableConcept": {
+                "coding": [
+                    {
+                        "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationMode",
+                        "code": "ELECTRONIC",
+                        "display": "electronic data"
+                    }
+                ]
+            }
+        }
+    ],
+    "identifier": {
+        "system": "https://grovealliance.org/fhir/Questionnaire/expressions"
+    },
+    "questionnaire": "https://grovealliance.org/fhir/Questionnaire/expressions|1.0.0",
+    "status": "completed",
+    "authored": "2026-01-01T13:00:00+01:00",
+    "item": [
+        {
+            "linkId": "week",
+            "text": "Your week",
+            "item": [
+                {
+                    "linkId": "distance-miles",
+                    "text": "How far did you walk this week?",
+                    "answer": [
+                        {
+                            "valueQuantity": {
+                                "value": 70.0,
+                                "unit": "miles",
+                                "system": "http://unitsofmeasure.org",
+                                "code": "[mi_i]"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "distance-km",
+                    "text": "Distance walked, converted to kilometers",
+                    "answer": [
+                        {
+                            "valueQuantity": {
+                                "value": 112.65408,
+                                "unit": "kilometers",
+                                "system": "http://unitsofmeasure.org",
+                                "code": "km"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "linkId": "sleep-range",
+                    "text": "Sleep",
+                    "item": [
+                        {
+                            "linkId": "shortest-sleep",
+                            "text": "How long was your shortest night this week?",
+                            "answer": [
+                                {
+                                    "valueQuantity": {
+                                        "value": 70.0,
+                                        "unit": "hours",
+                                        "system": "http://unitsofmeasure.org",
+                                        "code": "h"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "linkId": "longest-sleep",
+                            "text": "How long was your longest night this week?",
+                            "answer": [
+                                {
+                                    "valueQuantity": {
+                                        "value": 70.0,
+                                        "unit": "hours",
+                                        "system": "http://unitsofmeasure.org",
+                                        "code": "h"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

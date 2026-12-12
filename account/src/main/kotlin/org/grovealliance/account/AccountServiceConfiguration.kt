@@ -121,7 +121,6 @@ class AccountServiceConfigurationBuilder(
 /**
  * Convenience function for creating an [AccountServiceConfiguration] using a DSL style.
  */
-@GroveDsl
 fun accountServiceConfiguration(
     supportedAccountKeys: SupportedAccountKeys,
     block: AccountServiceConfigurationBuilder.() -> Unit,

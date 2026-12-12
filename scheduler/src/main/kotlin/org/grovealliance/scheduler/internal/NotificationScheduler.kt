@@ -19,8 +19,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.core.logging.groveLogger
-import org.grovealliance.core.time.TimeProvider
 import org.grovealliance.foundation.JsonSerializer
 import org.grovealliance.scheduler.OpenedTaskNotification
 import org.grovealliance.scheduler.SchedulerNotificationsConfiguration

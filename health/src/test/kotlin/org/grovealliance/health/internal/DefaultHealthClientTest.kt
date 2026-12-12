@@ -10,7 +10,6 @@ package org.grovealliance.health.internal
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.aggregate.AggregateMetric
-import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.permission.HealthPermission
@@ -35,8 +34,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.grovealliance.core.coroutines.Concurrency
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.core.lifecycle.AppLifecycle
-import org.grovealliance.core.time.FakeTimeProvider
 import org.grovealliance.health.AggregationBucket
 import org.grovealliance.health.AggregationInterval
 import org.grovealliance.health.AnyRecordType

@@ -8,6 +8,7 @@
 package org.grovealliance.sample.app
 
 import android.app.Application
+import android.os.Build
 import androidx.health.connect.client.records.Record
 import org.grovealliance.account.AccountKeys
 import org.grovealliance.account.InMemoryAccountService
@@ -24,9 +25,14 @@ import org.grovealliance.health.RecordType
 import org.grovealliance.health.health
 import org.grovealliance.license.LicenseProject
 import org.grovealliance.license.license
+import org.grovealliance.questionnaire.QuestionnaireWriterContext
+import org.grovealliance.questionnaire.questionnaire
 import org.grovealliance.sample.app.health.HealthPrivacyScreen
 import org.grovealliance.sample.app.health.HealthViewModel
 import org.grovealliance.sample.app.home.HomeViewModel
+import org.grovealliance.sample.app.questionnaire.QuestionnaireSampleViewModel
+import org.grovealliance.sample.app.questionnaire.SampleQuestionnaireConfigSource
+import org.grovealliance.sample.app.questionnaire.SleepDurationQuestionKind
 import org.grovealliance.ui.StringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -42,6 +48,8 @@ class SampleApplication : Application(), GroveApplication, HealthConstraint {
                 account = dependency(),
             )
         }
+        viewModel { SampleAppViewModel() }
+        viewModel { QuestionnaireSampleViewModel(navigator = dependency()) }
         viewModel {
             HealthViewModel(
                 navigator = dependency(),
@@ -60,6 +68,31 @@ class SampleApplication : Application(), GroveApplication, HealthConstraint {
             privacy {
                 composable { HealthPrivacyScreen() }
             }
+        }
+
+        questionnaire {
+            configSource {
+                SampleQuestionnaireConfigSource(
+                    context = appContext(),
+                    concurrency = dependency(),
+                    questionnaireJson = dependency(),
+                    navigator = dependency(),
+                )
+            }
+            writerContext {
+                QuestionnaireWriterContext(
+                    applicationIdentifierSystem = "https://grovealliance.org/fhir/applications",
+                    applicationIdentifier = BuildConfig.APPLICATION_ID,
+                    applicationName = getString(R.string.app_name),
+                    applicationVersion = BuildConfig.VERSION_NAME,
+                    applicationBuild = BuildConfig.VERSION_CODE.toString(),
+                    hostModel = Build.MODEL,
+                    hostOperatingSystemName = "Android",
+                    hostOperatingSystemVersion = Build.VERSION.RELEASE,
+                    hostOperatingSystemBuild = Build.ID,
+                )
+            }
+            questionKind { SleepDurationQuestionKind() }
         }
 
         license {

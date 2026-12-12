@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -88,6 +89,7 @@ fun GroveInputFieldComposable(
     contentPaddingValues: PaddingValues = PaddingValues(Spacings.small),
     hideContent: Boolean = false,
     showBorder: Boolean = true,
+    containerColor: Color = Colors.surfaceContainerLowest,
     validationMessage: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Default,
@@ -128,7 +130,7 @@ fun GroveInputFieldComposable(
                 .bringIntoViewOnFocusedEvent()
                 .heightIn(min = 52.dp)
                 .background(
-                    color = Colors.surfaceContainerLowest,
+                    color = containerColor,
                     shape = GroveShapes.medium,
                 )
                 .border(

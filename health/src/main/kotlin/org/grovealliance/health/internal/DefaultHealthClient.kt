@@ -38,8 +38,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.grovealliance.core.coroutines.Concurrency
 import org.grovealliance.core.coroutines.runCatchingAsync
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.core.lifecycle.AppLifecycle
-import org.grovealliance.core.time.TimeProvider
 import org.grovealliance.health.AggregationBucket
 import org.grovealliance.health.AggregationInterval
 import org.grovealliance.health.AnyRecordType

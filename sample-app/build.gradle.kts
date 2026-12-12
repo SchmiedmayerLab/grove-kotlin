@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.grove.serialization)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.aboutlibraries.android)
+    alias(libs.plugins.grove.desugaring)
 }
 
 android {
@@ -37,6 +38,8 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            // HAPI FHIR's jars can't be instrumented by JaCoCo.
+            enableAndroidTestCoverage = false
         }
     }
 }
@@ -49,6 +52,8 @@ dependencies {
     implementation(project(":ui"))
     implementation(project(":account"))
     implementation(project(":license"))
+    implementation(project(":questionnaire"))
+    implementation(project(":foundation"))
 
     implementation(libs.bundles.navigation3)
 

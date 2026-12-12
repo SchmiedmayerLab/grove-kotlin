@@ -7,7 +7,10 @@
 
 package org.grovealliance.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.grovealliance.testing.screenshot.ScreenshotTest
+import org.grovealliance.ui.theme.Colors
 import org.grovealliance.ui.theme.Spacings
 import org.grovealliance.ui.theme.TextStyles
 import org.grovealliance.ui.theme.medium
@@ -107,14 +111,37 @@ class GroveScaffoldScreenshotTest : ScreenshotTest() {
     }
 
     @Test
+    fun `GroveScaffold with background content screenshot`() {
+        screenshot(state = scaffoldState(appBar = appBar()), backgroundContent = { BackgroundContent() })
+    }
+
+    @Test
     fun `GroveScaffold without app bar screenshot`() {
         screenshot(state = scaffoldState())
     }
 
-    private fun screenshot(state: GroveScaffoldState) {
+    @Test
+    fun `GroveScaffold without app bar with background content screenshot`() {
+        screenshot(state = scaffoldState(), backgroundContent = { BackgroundContent() })
+    }
+
+    private fun screenshot(
+        state: GroveScaffoldState,
+        backgroundContent: @Composable BoxScope.() -> Unit = {},
+    ) {
         screenshot {
-            GroveScaffold(state) { ScreenContent() }
+            GroveScaffold(state = state, backgroundContent = backgroundContent) { ScreenContent() }
         }
+    }
+
+    @Composable
+    private fun BackgroundContent() {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.4f)
+                .background(Colors.primaryContainer),
+        )
     }
 
     private fun appBar(withBack: Boolean = false) = groveAppBar {

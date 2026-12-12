@@ -1,0 +1,231 @@
+{
+ "resourceType": "QuestionnaireResponse",
+ "status": "completed",
+ "questionnaire": "https://grovealliance.org/fhir/Questionnaire/showcase|1.0.0",
+ "item": [
+  {
+   "linkId": "welcome",
+   "item": [
+    {
+     "linkId": "name",
+     "answer": [
+      {
+       "valueString": "answer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "linkId": "choices",
+   "item": [
+    {
+     "linkId": "feeling-good",
+     "answer": [
+      {
+       "valueBoolean": true
+      }
+     ]
+    },
+    {
+     "linkId": "favorite-season",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "spring",
+        "display": "Spring"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "activities",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "walking",
+        "display": "Walking"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "energy",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "1",
+        "display": "1"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "sleep-quality",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "very-poor",
+        "display": "Very poorly"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "country",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "argentina",
+        "display": "Argentina"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "linkId": "numbers",
+   "item": [
+    {
+     "linkId": "steps",
+     "answer": [
+      {
+       "valueInteger": 0
+      }
+     ]
+    },
+    {
+     "linkId": "body",
+     "item": [
+      {
+       "linkId": "height",
+       "answer": [
+        {
+         "valueDecimal": 50
+        }
+       ]
+      },
+      {
+       "linkId": "weight",
+       "answer": [
+        {
+         "valueQuantity": {
+          "value": 70,
+          "code": "kg",
+          "system": "http://unitsofmeasure.org",
+          "unit": "kg"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "linkId": "stress",
+     "answer": [
+      {
+       "valueInteger": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "linkId": "text",
+   "item": [
+    {
+     "linkId": "email",
+     "answer": [
+      {
+       "valueString": "answer"
+      }
+     ]
+    },
+    {
+     "linkId": "phone",
+     "answer": [
+      {
+       "valueString": "answer"
+      }
+     ]
+    },
+    {
+     "linkId": "website",
+     "answer": [
+      {
+       "valueUri": "https://example.org"
+      }
+     ]
+    },
+    {
+     "linkId": "notes",
+     "answer": [
+      {
+       "valueString": "answer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "linkId": "dates",
+   "item": [
+    {
+     "linkId": "birth-date",
+     "answer": [
+      {
+       "valueDate": "2026-01-01"
+      }
+     ]
+    },
+    {
+     "linkId": "bedtime",
+     "answer": [
+      {
+       "valueTime": "10:00:00"
+      }
+     ]
+    },
+    {
+     "linkId": "last-workout",
+     "answer": [
+      {
+       "valueDateTime": "2026-01-01T10:00:00+01:00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "linkId": "follow-up",
+   "item": [
+    {
+     "linkId": "has-pet",
+     "answer": [
+      {
+       "valueBoolean": true
+      }
+     ]
+    },
+    {
+     "linkId": "pet-kind",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "dog",
+        "display": "Dog"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.grovealliance.markdown.rememberMarkdownAnnotatedString
 import org.grovealliance.ui.ComposableContent
 import org.grovealliance.ui.GroveCard
 import org.grovealliance.ui.theme.GroveTheme
@@ -27,7 +28,7 @@ import org.grovealliance.ui.theme.TextStyles
 import org.grovealliance.ui.theme.ThemePreviews
 
 /**
- * A consent form section presenting a labelled boolean toggle.
+ * A consent form section presenting a labelled boolean toggle. The label supports inline markdown.
  *
  * When [expectedValue] is non-null the toggle must match it for the form to be considered complete.
  */
@@ -51,7 +52,7 @@ internal data class ConsentToggleSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = text,
+                    text = rememberMarkdownAnnotatedString(text),
                     style = TextStyles.bodyMedium,
                     modifier = Modifier
                         .weight(1f)

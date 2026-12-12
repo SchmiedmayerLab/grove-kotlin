@@ -11,9 +11,13 @@ import org.grovealliance.consent.internal.ConsentDocumentDataSource
 import org.grovealliance.consent.internal.ConsentDocumentDataSourceImpl
 import org.grovealliance.consent.internal.ConsentLayoutMapper
 import org.grovealliance.consent.internal.ConsentLayoutMapperImpl
+import org.grovealliance.consent.internal.ConsentSignatureMetadataSource
+import org.grovealliance.consent.internal.ConsentSignatureMetadataSourceImpl
 import org.grovealliance.consent.internal.ConsentViewModel
 import org.grovealliance.core.ConfigurationBuilder
+import org.grovealliance.core.DependencyFactory
 import org.grovealliance.core.GroveDsl
+import org.grovealliance.core.SuspendDependencyFactory
 import org.grovealliance.core.viewmodel.viewModel
 
 /**
@@ -24,7 +28,7 @@ import org.grovealliance.core.viewmodel.viewModel
  * consent {
  *     document { ConsentDocument.Asset("consent.md") }
  *     initialSignatureMetadata {
- *         val user = yourDataSource.getCurrentUser()
+ *         val user = dependency<UserRepository>().currentUser()
  *         SignatureMetadata(
  *             givenName = user.givenName,
  *             familyName = user.familyName,
@@ -35,7 +39,6 @@ import org.grovealliance.core.viewmodel.viewModel
  * }
  * ```
  */
-@GroveDsl
 fun ConfigurationBuilder.consent(
     builder: ConsentConfigurationBuilder.() -> Unit,
 ) {
@@ -43,7 +46,7 @@ fun ConfigurationBuilder.consent(
     singleton { configuration }
     viewModel {
         ConsentViewModel(
-            configuration = dependency(),
+            signatureMetadata = dependency(),
             mapper = dependency(),
             dataSource = dependency(),
         )
@@ -55,9 +58,17 @@ fun ConfigurationBuilder.consent(
         )
     }
 
+    factory<ConsentSignatureMetadataSource> {
+        ConsentSignatureMetadataSourceImpl(
+            graph = this,
+            configuration = dependency(),
+        )
+    }
+
     factory<ConsentDocumentDataSource> {
         ConsentDocumentDataSourceImpl(
             context = appContext(),
+            graph = this,
             configuration = dependency(),
             concurrency = dependency(),
         )
@@ -70,23 +81,26 @@ fun ConfigurationBuilder.consent(
  * At minimum, a [document] must be supplied. Initial signature metadata is optional and
  * pre-populates signature fields.
  */
+@GroveDsl
 class ConsentConfigurationBuilder {
-    private var document: (suspend () -> ConsentDocument)? = null
-    private var initialSignatureMetadata: () -> SignatureMetadata = { SignatureMetadata.Empty }
+    private var document: SuspendDependencyFactory<ConsentDocument>? = null
+    private var initialSignatureMetadata: DependencyFactory<SignatureMetadata> = { SignatureMetadata.Empty }
 
     /**
      * The source from which a consent document is loaded.
      *
-     * Resolved when the document is first shown, so it may wait on content that is still loading.
+     * Resolved when the document is first shown, with the dependency graph as receiver, so it may wait
+     * on content that is still loading.
      */
-    fun document(document: suspend () -> ConsentDocument) {
+    fun document(document: SuspendDependencyFactory<ConsentDocument>) {
         this.document = document
     }
 
     /**
-     * Provides signature metadata to pre-populate signature elements.
+     * Provides signature metadata to pre-populate signature elements, with the dependency graph as
+     * receiver. Resolved each time the consent form is opened.
      */
-    fun initialSignatureMetadata(metadata: () -> SignatureMetadata) {
+    fun initialSignatureMetadata(metadata: DependencyFactory<SignatureMetadata>) {
         this.initialSignatureMetadata = metadata
     }
 
@@ -99,6 +113,6 @@ class ConsentConfigurationBuilder {
 }
 
 internal data class ConsentConfiguration(
-    val document: suspend () -> ConsentDocument,
-    val initialSignatureMetadata: () -> SignatureMetadata,
+    val document: SuspendDependencyFactory<ConsentDocument>,
+    val initialSignatureMetadata: DependencyFactory<SignatureMetadata>,
 )

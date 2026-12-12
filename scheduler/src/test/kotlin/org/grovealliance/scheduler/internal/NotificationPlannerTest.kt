@@ -8,7 +8,7 @@
 package org.grovealliance.scheduler.internal
 
 import com.google.common.truth.Truth.assertThat
-import org.grovealliance.core.time.FakeTimeProvider
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.scheduler.NotificationThread
 import org.grovealliance.scheduler.NotificationTime
 import org.grovealliance.scheduler.SchedulerNotificationsConfiguration

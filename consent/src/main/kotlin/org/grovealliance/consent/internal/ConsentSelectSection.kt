@@ -73,7 +73,7 @@ internal data class ConsentSelectSection(
                             top = Spacings.medium,
                             bottom = if (footnoteText != null) Spacings.extraSmall else Spacings.small,
                         ),
-                    text = text,
+                    text = rememberMarkdownAnnotatedString(text),
                     style = LocalTextStyle.current.medium(),
                 )
                 footnoteText?.let {

@@ -9,11 +9,16 @@ SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CO
 SPDX-License-Identifier: MIT
 -->
 
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- ui -->
     <string name="edit_action_title">Edit</string>
     <string name="date_picker_confirm_button_title">OK</string>
     <string name="date_picker_dismiss_button_title">Cancel</string>
+    <string name="time_picker_selection_title">Selected time</string>
+    <string name="time_picker_hour_title">Hours</string>
+    <string name="time_picker_minute_title">Minutes</string>
+    <string name="time_picker_confirm_button_title">Confirm</string>
+    <string name="time_picker_dismiss_button_title">Cancel</string>
     <string name="viewstate_default_error_title">Error</string>
     <string name="viewstate_default_error_message">An unknown error occurred.</string>
     <string name="viewstate_confirm_title">OK</string>
@@ -148,4 +153,89 @@ SPDX-License-Identifier: MIT
     <string name="license_information_error_title">Licenses Unavailable</string>
     <string name="license_information_error_message">The license information couldn\'t be loaded. Please try again.</string>
     <string name="license_information_retry">Try Again</string>
+
+    <!-- questionnaire -->
+    <string name="questionnaire_continue">Continue</string>
+    <string name="questionnaire_submit">Submit</string>
+    <string name="questionnaire_submitting">Submitting…</string>
+    <string name="questionnaire_close">Close</string>
+    <string name="questionnaire_yes">Yes</string>
+    <string name="questionnaire_no">No</string>
+    <string name="questionnaire_other">Other</string>
+    <string name="questionnaire_answer_placeholder">Your answer</string>
+    <string name="questionnaire_number_placeholder">Enter a number</string>
+    <string name="questionnaire_range_placeholder">%1$s – %2$s</string>
+    <string name="questionnaire_unit">Unit</string>
+    <string name="questionnaire_time">Time</string>
+    <string name="questionnaire_time_placeholder">Choose a time</string>
+    <string name="questionnaire_date">Date</string>
+    <string name="questionnaire_date_placeholder">Choose a date</string>
+    <string name="questionnaire_date_time">Date &amp; Time</string>
+    <string name="questionnaire_date_time_placeholder">Choose a date and time</string>
+    <string name="questionnaire_select_placeholder">Select…</string>
+    <string name="questionnaire_search_placeholder">Search options…</string>
+    <string name="questionnaire_search_no_results">No matching options for “%1$s”</string>
+    <string name="questionnaire_position">Question %1$d of %2$d</string>
+    <string name="questionnaire_select_all_that_apply">Select all that apply</string>
+    <string name="questionnaire_empty">Questionnaire is Empty</string>
+    <string name="questionnaire_empty_message">There are no questions to answer.</string>
+    <string name="questionnaire_unavailable_title">Questionnaire Unavailable</string>
+    <string name="questionnaire_unavailable_message">This questionnaire can\'t be shown.</string>
+    <string name="questionnaire_load_failed_message">This questionnaire couldn\'t be loaded.</string>
+    <string name="questionnaire_retry">Try Again</string>
+    <string name="questionnaire_progress">Progress</string>
+    <string name="questionnaire_continue_hint">Checks your answers before continuing.</string>
+    <string name="questionnaire_page_ready">Ready</string>
+    <string name="questionnaire_page_incomplete">Incomplete</string>
+    <string name="questionnaire_option_selected">Option: %1$s, Selected</string>
+    <string name="questionnaire_option_not_selected">Option: %1$s, Not Selected</string>
+    <plurals name="questionnaire_questions_need_answer">
+        <item quantity="one">%d question still needs an answer</item>
+        <item quantity="other">%d questions still need an answer</item>
+    </plurals>
+    <string name="questionnaire_exit_unsaved_title">Your answers won\'t be saved.</string>
+    <plurals name="questionnaire_exit_answered_some">
+        <item quantity="one">You\'ve answered %1$d of %2$d question.</item>
+        <item quantity="other">You\'ve answered %1$d of %2$d questions.</item>
+    </plurals>
+    <string name="questionnaire_exit_answered_all">You\'ve answered all required questions.</string>
+    <string name="questionnaire_exit_submit_prompt">Would you like to submit them now?</string>
+    <string name="questionnaire_exit_submit">Submit Answers</string>
+    <string name="questionnaire_exit_discard">Discard Answers</string>
+    <string name="questionnaire_exit_keep_answering">Keep Answering</string>
+    <string name="questionnaire_submit_failed">Your answers couldn\'t be submitted. Please try again.</string>
+    <string name="questionnaire_answer_required">Answer this question to continue</string>
+    <string name="questionnaire_invalid_input">Invalid Input</string>
+    <plurals name="questionnaire_too_few_selections">
+        <item quantity="one">Select at least %d option</item>
+        <item quantity="other">Select at least %d options</item>
+    </plurals>
+    <plurals name="questionnaire_too_many_selections">
+        <item quantity="one">Select at most %d option</item>
+        <item quantity="other">Select at most %d options</item>
+    </plurals>
+    <string name="questionnaire_missing_other_text">Missing response text for \"Other\" option</string>
+    <plurals name="questionnaire_too_short">
+        <item quantity="one">Too short: must be at least %d character</item>
+        <item quantity="other">Too short: must be at least %d characters</item>
+    </plurals>
+    <plurals name="questionnaire_too_long">
+        <item quantity="one">Too long: can be at most %d character</item>
+        <item quantity="other">Too long: can be at most %d characters</item>
+    </plurals>
+    <string name="questionnaire_length_out_of_range" tools:ignore="PluralsCandidate">Length must be between %1$d and %2$d</string>
+    <string name="questionnaire_format_web_address">Enter a web address, like https://example.org</string>
+    <string name="questionnaire_format_email">Enter an email address, like name@example.org</string>
+    <string name="questionnaire_format_phone">Enter a phone number</string>
+    <string name="questionnaire_format_number">Enter a number</string>
+    <string name="questionnaire_format_other">This isn\'t in the format this question expects</string>
+    <string name="questionnaire_too_early">Must be after %1$s</string>
+    <string name="questionnaire_too_late">Must be before %1$s</string>
+    <string name="questionnaire_below_minimum">Must be at least %1$s</string>
+    <string name="questionnaire_above_maximum">Must be at most %1$s</string>
+    <plurals name="questionnaire_too_many_decimal_places">
+        <item quantity="one">Limited to %d decimal place</item>
+        <item quantity="other">Limited to %d decimal places</item>
+    </plurals>
+    <string name="questionnaire_file_too_large">\'%1$s\' exceeds the maximum file size of %2$s</string>
 </resources>

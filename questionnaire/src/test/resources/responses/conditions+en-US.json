@@ -1,0 +1,84 @@
+{
+ "resourceType": "QuestionnaireResponse",
+ "status": "completed",
+ "questionnaire": "https://grovealliance.org/fhir/Questionnaire/conditions|1.0.0",
+ "item": [
+  {
+   "linkId": "traveled",
+   "answer": [
+    {
+     "valueBoolean": true
+    }
+   ]
+  },
+  {
+   "linkId": "moved",
+   "answer": [
+    {
+     "valueBoolean": true
+    }
+   ]
+  },
+  {
+   "linkId": "new-job",
+   "answer": [
+    {
+     "valueBoolean": true
+    }
+   ]
+  },
+  {
+   "linkId": "tell-more",
+   "answer": [
+    {
+     "valueBoolean": true
+    }
+   ]
+  },
+  {
+   "linkId": "tell-more-detail",
+   "answer": [
+    {
+     "valueBoolean": true
+    }
+   ]
+  },
+  {
+   "linkId": "hobbies",
+   "item": [
+    {
+     "linkId": "hobby",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "reading",
+        "display": "Reading"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "sports-kind",
+     "answer": [
+      {
+       "valueCoding": {
+        "system": "urn:grove:sample",
+        "code": "football",
+        "display": "Football"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "hobby-weekly",
+     "answer": [
+      {
+       "valueBoolean": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

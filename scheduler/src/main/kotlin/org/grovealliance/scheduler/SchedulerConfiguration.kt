@@ -9,7 +9,6 @@ package org.grovealliance.scheduler
 
 import androidx.room.Room
 import org.grovealliance.core.ConfigurationBuilder
-import org.grovealliance.core.GroveDsl
 import org.grovealliance.core.coroutines.Concurrency
 import org.grovealliance.scheduler.internal.CompletionPolicyEvaluator
 import org.grovealliance.scheduler.internal.NotificationPlanner
@@ -31,7 +30,6 @@ import org.grovealliance.scheduler.internal.SchedulerNotificationsImpl
  *   notifications for tasks that opt in via [Task.scheduleNotifications]. This requires a [Concurrency]
  *   module in the graph; leaving it `null` keeps the scheduler free of that dependency.
  */
-@GroveDsl
 fun ConfigurationBuilder.scheduler(
     notifications: SchedulerNotificationsConfiguration? = null,
 ) {

@@ -85,7 +85,9 @@ jobs:
         if: steps.revision.outputs.pinned != 'true'
         run: python3 Scripts/sync-grove-fhir.py --grove-fhir .grove-fhir --allow-unpinned
       - name: Test the FHIR Modules
-        run: ./gradlew :fhir-contract:test :health-fhir:testDebugUnitTest --console=plain
+        run: >-
+          ./gradlew :fhir-contract:test :health-fhir:testDebugUnitTest
+          :questionnaire:testDebugUnitTest --tests '*QuestionnaireConformanceFixtureTest*' --console=plain
 
   validator:
     name: FHIR Validator
@@ -120,7 +122,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - name: Validate the Health Connect Resources
+      - name: Validate the Health Connect Resources and Questionnaire Responses
         env:
           GROVE_FHIR_GUIDES: ${{ github.workspace }}/.grove-fhir
         run: ./Scripts/validate-fhir-conformance.sh

@@ -9,7 +9,6 @@ package org.grovealliance.core.viewmodel
 
 import androidx.lifecycle.ViewModel
 import org.grovealliance.core.ConfigurationBuilder
-import org.grovealliance.core.GroveDsl
 import org.grovealliance.core.viewmodel.internal.ViewModelFactories
 import org.grovealliance.core.viewmodel.internal.ViewModelFactoryEntry
 
@@ -46,7 +45,6 @@ import org.grovealliance.core.viewmodel.internal.ViewModelFactoryEntry
  * @param VM The [ViewModel] type to register.
  * @param factory The factory lambda that constructs [VM] using a [ViewModelFactoryScope].
  */
-@GroveDsl
 inline fun <reified VM : ViewModel> ConfigurationBuilder.viewModel(
     noinline factory: ViewModelFactoryScope.() -> VM,
 ) {

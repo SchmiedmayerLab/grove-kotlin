@@ -1,0 +1,833 @@
+testEscapedIdentifierUnicode	expected [string Peter], got []
+testSimpleFail	expected an error, got []
+testSimpleWithWrongContext	expected an error, got []
+testPolymorphismB	expected an error, got [StringValue(value=lbs)]
+testPolymorphismIsA1	unsupported function is()
+testPolymorphismIsB	unsupported function is()
+testPolymorphismAsA	unsupported function as()
+testPolymorphismAsBFunction	unsupported function as()
+testDollarOrderNotAllowed	expected an error, got [BooleanValue(value=true), object, StringValue(value=1974-12-25), object, BooleanValue(value=false), StringValue(value=male), StringValue(value=example), object
+testLiteralInteger1	unsupported function convertsToInteger()
+testLiteralInteger0	unsupported function convertsToInteger()
+testLiteralIntegerNegative1	unsupported function convertsToInteger()
+testLiteralIntegerMax	unsupported function convertsToInteger()
+testLiteralString2	unsupported function convertsToString()
+testLiteralStringEscapes	unsupported function convertsToString()
+testLiteralBooleanTrue	unsupported function convertsToBoolean()
+testLiteralBooleanFalse	unsupported function convertsToBoolean()
+testLiteralDecimal10	unsupported function convertsToDecimal()
+testLiteralDecimal01	unsupported function convertsToDecimal()
+testLiteralDecimal00	unsupported function convertsToDecimal()
+testLiteralDecimalNegative01	unsupported function convertsToDecimal()
+testLiteralDecimalMax	unsupported function convertsToDecimal()
+testLiteralDecimalStep	unsupported function convertsToDecimal()
+testLiteralDateYear	unsupported function is()
+testLiteralDateMonth	unsupported function is()
+testLiteralDateDay	unsupported function is()
+testLiteralDateTimeYear	unsupported function is()
+testLiteralDateTimeMonth	unsupported function is()
+testLiteralDateTimeDay	unsupported function is()
+testLiteralDateTimeHour	unsupported function is()
+testLiteralDateTimeMinute	unsupported function is()
+testLiteralDateTimeSecond	unsupported function is()
+testLiteralDateTimeMillisecond	Malformed FHIRPath expression: invalid date or time literal '@2015-02-04T14:34:28.123'
+testLiteralDateTimeUTC	unsupported function is()
+testLiteralDateTimeTimezoneOffset	unsupported function is()
+testLiteralTimeHour	unsupported function is()
+testLiteralTimeMinute	unsupported function is()
+testLiteralTimeSecond	unsupported function is()
+testLiteralTimeMillisecond	Malformed FHIRPath expression: invalid date or time literal '@T14:34:28.123'
+testLiteralTimeUTC	expected an error, got [TimeValue(hour=14, minute=34, second=28)]
+testLiteralQuantityDecimal	unsupported function convertsToQuantity()
+testLiteralQuantityInteger	unsupported function convertsToQuantity()
+testLiteralQuantityDay	unsupported function convertsToQuantity()
+testDateNotEqualTimeSecond	expected [boolean true], got []
+testDateNotEqualTimeMinute	expected [boolean true], got []
+testLiteralDateTimeTZGreater	Malformed FHIRPath expression: invalid date or time literal '@2017-11-05T01:30:00.0-04:00'
+testLiteralDateTimeTZLess	Malformed FHIRPath expression: invalid date or time literal '@2017-11-05T01:30:00.0-04:00'
+testLiteralDateTimeTZEqualFalse	Malformed FHIRPath expression: invalid date or time literal '@2017-11-05T01:30:00.0-04:00'
+testLiteralDateTimeTZEqualTrue	Malformed FHIRPath expression: invalid date or time literal '@2017-11-05T01:30:00.0-04:00'
+testLiteralUnicode	expected [boolean true], got [BooleanValue(value=false)]
+testLiteralUnicodeInvalid	expected an error, got [StringValue(value=\u+041)]
+testStringYearConvertsToDate	unsupported function convertsToDate()
+testStringMonthConvertsToDate	unsupported function convertsToDate()
+testStringDayConvertsToDate	unsupported function convertsToDate()
+testStringYearConvertsToDateTime	unsupported function convertsToDateTime()
+testStringMonthConvertsToDateTime	unsupported function convertsToDateTime()
+testStringDayConvertsToDateTime	unsupported function convertsToDateTime()
+testStringHourConvertsToDateTime	unsupported function convertsToDateTime()
+testStringMinuteConvertsToDateTime	unsupported function convertsToDateTime()
+testStringSecondConvertsToDateTime	unsupported function convertsToDateTime()
+testStringMillisecondConvertsToDateTime	unsupported function convertsToDateTime()
+testStringUTCConvertsToDateTime	unsupported function convertsToDateTime()
+testStringTZConvertsToDateTime	unsupported function convertsToDateTime()
+testStringHourConvertsToTime	unsupported function convertsToTime()
+testStringMinuteConvertsToTime	unsupported function convertsToTime()
+testStringSecondConvertsToTime	unsupported function convertsToTime()
+testStringMillisecondConvertsToTime	unsupported function convertsToTime()
+testIntegerLiteralConvertsToInteger	unsupported function convertsToInteger()
+testIntegerLiteralIsInteger	unsupported function is()
+testIntegerLiteralIsSystemInteger	unsupported function is()
+testStringLiteralConvertsToInteger	unsupported function convertsToInteger()
+testStringLiteralConvertsToIntegerFalse	unsupported function convertsToInteger()
+testStringLiteralConvertsToIntegerTooSmall	unsupported function convertsToInteger()
+testStringLiteralConvertsToIntegerMin	unsupported function convertsToInteger()
+testStringDecimalConvertsToIntegerFalse	unsupported function convertsToInteger()
+testStringLiteralIsNotInteger	unsupported function is()
+testBooleanLiteralConvertsToInteger	unsupported function convertsToInteger()
+testBooleanLiteralIsNotInteger	unsupported function is()
+testDateIsNotInteger	unsupported function is()
+testIntegerLiteralConvertsToDecimal	unsupported function convertsToDecimal()
+testIntegerLiteralIsNotDecimal	unsupported function is()
+testDecimalLiteralConvertsToDecimal	unsupported function convertsToDecimal()
+testDecimalLiteralIsDecimal	unsupported function is()
+testStringIntegerLiteralConvertsToDecimal	unsupported function convertsToDecimal()
+testStringIntegerLiteralIsNotDecimal	unsupported function is()
+testStringLiteralConvertsToDecimalFalse	unsupported function convertsToDecimal()
+testStringDecimalLiteralConvertsToDecimal	unsupported function convertsToDecimal()
+testStringDecimalLiteralIsNotDecimal	unsupported function is()
+testBooleanLiteralConvertsToDecimal	unsupported function convertsToDecimal()
+testBooleanLiteralIsNotDecimal	unsupported function is()
+testIntegerLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testIntegerLiteralIsNotQuantity	unsupported function is()
+testDecimalLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testDecimalLiteralIsNotQuantity	unsupported function is()
+testStringIntegerLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testStringIntegerLiteralIsNotQuantity	unsupported function is()
+testStringQuantityLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testStringQuantityWeekConvertsToQuantity	unsupported function convertsToQuantity()
+testStringQuantityWeekConvertsToQuantityFalse	unsupported function convertsToQuantity()
+testStringDecimalLiteralConvertsToQuantityFalse	unsupported function convertsToQuantity()
+testStringDecimalLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testStringDecimalLiteralIsNotSystemQuantity	unsupported function is()
+testBooleanLiteralConvertsToQuantity	unsupported function convertsToQuantity()
+testBooleanLiteralIsNotSystemQuantity	unsupported function is()
+testIntegerLiteralToQuantity	unsupported function toQuantity()
+testDecimalLiteralToQuantity	unsupported function toQuantity()
+testStringIntegerLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityDayLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityWeekLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityMonthLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityYearLiteralToQuantity	unsupported function toQuantity()
+testStringQuantityMonthToQuantityEquivalent	unsupported function toQuantity()
+testStringQuantityYearToQuantityEquivalent	unsupported function toQuantity()
+testStringDecimalLiteralToQuantity	unsupported function toQuantity()
+testIntegerLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testIntegerLiteralConvertsToBooleanFalse	unsupported function convertsToBoolean()
+testNegativeIntegerLiteralConvertsToBooleanFalse	unsupported function convertsToBoolean()
+testIntegerLiteralFalseConvertsToBoolean	unsupported function convertsToBoolean()
+testDecimalLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testStringTrueLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testStringFalseLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testStringFalseLiteralAlsoConvertsToBoolean	unsupported function convertsToBoolean()
+testTrueLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testFalseLiteralConvertsToBoolean	unsupported function convertsToBoolean()
+testIntegerLiteralConvertsToString	unsupported function convertsToString()
+testIntegerLiteralIsNotString	unsupported function is()
+testNegativeIntegerLiteralConvertsToString	unsupported function convertsToString()
+testDecimalLiteralConvertsToString	unsupported function convertsToString()
+testStringLiteralConvertsToString	unsupported function convertsToString()
+testBooleanLiteralConvertsToString	unsupported function convertsToString()
+testQuantityLiteralConvertsToString	unsupported function convertsToString()
+testDecimalLiteralToString	expected [string 1.0], got [StringValue(value=1)]
+testQuantityLiteralWeekToString	expected [string 1 week], got [StringValue(value=1 'week')]
+testStringDateTimeConvertsToDate	unsupported function convertsToDate()
+testStringBadDayConvertsToDate	unsupported function convertsToDate()
+testStringLeapDayConvertsToDate	unsupported function convertsToDate()
+testStringBadMonthConvertsToDate	unsupported function convertsToDate()
+testStringNotADateConvertsToDate	unsupported function convertsToDate()
+testDateTimeLiteralConvertsToDate	unsupported function convertsToDate()
+testDateLiteralConvertsToDate	unsupported function convertsToDate()
+testIntegerConvertsToDate	unsupported function convertsToDate()
+testDateConvertsToDate	unsupported function convertsToDate()
+testDateTimeConvertsToDate	unsupported function convertsToDate()
+testStringYearToDate	unsupported function toDate()
+testStringMonthToDate	unsupported function toDate()
+testStringDayToDate	unsupported function toDate()
+testStringDayToDateEquals	unsupported function toDate()
+testStringDateTimeToDate	unsupported function toDate()
+testStringBadDayToDate	unsupported function toDate()
+testStringNotADateToDate	unsupported function toDate()
+testIntegerToDate	unsupported function toDate()
+testDateLiteralToDate	unsupported function toDate()
+testDateTimeLiteralToDate	unsupported function toDate()
+testPartialDateTimeLiteralToDate	unsupported function toDate()
+testEmptyToDate	unsupported function toDate()
+testDateToDate	unsupported function toDate()
+testDateTimeToDate	unsupported function toDate()
+testSubSetOf1	unsupported function subsetOf()
+testSubSetOf2	unsupported function subsetOf()
+testSubSetOf3	unsupported function subsetOf()
+testSuperSetOf1	unsupported function supersetOf()
+testSuperSetOf2	unsupported function supersetOf()
+testQuantity1	expected [boolean true], got []
+testQuantity2	expected [boolean true], got [BooleanValue(value=false)]
+testQuantity3	expected [boolean true], got []
+testQuantity4	expected [boolean true], got [BooleanValue(value=false)]
+testQuantity5	expected [boolean true], got []
+testQuantity6	expected [boolean true], got []
+testQuantity7	expected [boolean true], got []
+testQuantity8	expected [boolean true], got []
+testQuantity9	expected [boolean true], got [BooleanValue(value=false)]
+testQuantity10	expected [boolean true], got [BooleanValue(value=false)]
+testQuantity11	expected [boolean true], got [BooleanValue(value=false)]
+testRepeat1	unsupported function repeat()
+testRepeat2	unsupported function repeat()
+testRepeat5	unsupported function repeat()
+testRepeat6	unsupported function repeat()
+testAggregate1	unsupported function aggregate()
+testAggregate2	unsupported function aggregate()
+testAggregate3	unsupported function aggregate()
+testAggregate4	unsupported function aggregate()
+testIndexerLeading9	Unsupported FHIRPath feature: type 'HumanName' in is/as/ofType
+testIif6	expected an error, got [StringValue(value=true-result)]
+testIif9	expected [string context], got [object]
+testIif10	expected an error, got [StringValue(value=true-result)]
+testIif11	expected [string true-result], got [StringValue(value=false-result)]
+testToString4	expected [boolean true], got [BooleanValue(value=false)]
+testToChars1	unsupported function toChars()
+testIndexOf3	expected [integer 0], got [IntegerValue(value=-1)]
+testSubstring13	expected [boolean true], got []
+testSubstring14	expected [boolean true], got []
+testSubstring17	expected [boolean true], got []
+testSubstring18	expected [boolean true], got []
+testStartsWithNonString1	expected an error, got []
+testEndsWithNonString1	expected an error, got []
+testContainsNonString1	expected an error, got []
+testMatchesSingleLineMode1	expected [boolean true], got [BooleanValue(value=false)]
+testMatchesFullWithinUrl1	unsupported function matchesFull()
+testMatchesFullWithinUrl3	unsupported function matchesFull()
+testMatchesFullWithinUrl4	unsupported function matchesFull()
+testMatchesFullWithinUrl1a	unsupported function matchesFull()
+testMatchesFullWithinUrl2	unsupported function matchesFull()
+testReplaceMatches1	unsupported function replaceMatches()
+testReplaceMatches2	unsupported function replaceMatches()
+testReplaceMatches3	unsupported function replaceMatches()
+testReplaceMatches4	unsupported function replaceMatches()
+testReplaceMatches5	unsupported function replaceMatches()
+testReplaceMatches6	unsupported function replaceMatches()
+testReplaceMatches7	unsupported function replaceMatches()
+testReplace2	expected [string xaxbxcx], got [StringValue(value=abc)]
+testEncodeBase64A	unsupported function encode()
+testEncodeHex	unsupported function encode()
+testEncodeBase64B	unsupported function encode()
+testEncodeUrlBase64	unsupported function encode()
+testDecodeBase64A	unsupported function decode()
+testDecodeHex	unsupported function decode()
+testDecodeBase64B	unsupported function decode()
+testDecodeUrlBase64	unsupported function decode()
+testEscapeHtml	unsupported function escape()
+testEscapeJson	unsupported function escape()
+testUnescapeHtml	unsupported function unescape()
+testUnescapeJson	unsupported function unescape()
+testUnescapeJson2	unsupported function escape()
+testUnescapeJson3	unsupported function unescape()
+testUnescapeJson4	unsupported function unescape()
+testSplit1	unsupported function split()
+testSplit2	unsupported function split()
+testSplit3	unsupported function split()
+testSplit4	unsupported function split()
+testSplit5	unsupported function split()
+testSplit6	unsupported function split()
+testSplit7	unsupported function split()
+testSplit8	unsupported function split()
+testJoinEmpty	expected [], got [StringValue(value=)]
+testSort1	unsupported function sort()
+testSort2	unsupported function sort()
+testSort3	unsupported function sort()
+testSort4	unsupported function sort()
+testSort5	unsupported function sort()
+testSort6	unsupported function sort()
+testSort7	unsupported function sort()
+testSort8	unsupported function sort()
+testSort9	unsupported function sort()
+testSort10	unsupported function sort()
+testEquality21	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.0'
+testEquality22	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.1'
+testEquality23	expected [], got [BooleanValue(value=false)]
+testComplexEquality39	unsupported function intersect()
+testComplexEquality40	unsupported function intersect()
+testComplexEquality41	unsupported function exclude()
+testComplexEquality42	unsupported function exclude()
+testComplexEquality43	unsupported function subsetOf()
+testComplexEquality44	unsupported function supersetOf()
+testComplexEquality45	expected [boolean true], got [BooleanValue(value=false)]
+testNEquality15	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.0'
+testNEquality16	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.1'
+testNEquality17	expected [], got [BooleanValue(value=true)]
+testNEquality24	expected [boolean true], got []
+testEquivalent11	expected [boolean true], got [BooleanValue(value=false)]
+testEquivalent17	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.0'
+testEquivalent18	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.1'
+testEquivalent21	expected [boolean true], got [BooleanValue(value=false)]
+testEquivalent23a	expected [boolean true], got [BooleanValue(value=false)]
+testEquivalent24	expected [boolean true], got [BooleanValue(value=false)]
+testEquivalent25	expected [boolean true], got [BooleanValue(value=false)]
+testEquivalent26	expected [boolean true], got [BooleanValue(value=false)]
+testNotEquivalent17	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.0'
+testNotEquivalent18	Malformed FHIRPath expression: invalid date or time literal '@2012-04-15T15:30:31.1'
+testNotEquivalent21	expected [boolean false], got [BooleanValue(value=true)]
+testNotEquivalent24	expected [boolean false], got [BooleanValue(value=true)]
+testLessThan26	Malformed FHIRPath expression: invalid date or time literal '@2018-03-01T10:30:00.0'
+testLessThan27	Malformed FHIRPath expression: invalid date or time literal '@T10:30:00.0'
+testLessThan28	expected [boolean true], got []
+testLessThan31	expected [boolean true], got []
+testLessThan32	expected [boolean true], got []
+testLessThan33	expected [], got [BooleanValue(value=true)]
+testQuantityUnitVsNoUnitEqual	expected [], got [BooleanValue(value=false)]
+testQuantityNoUnitVsUnitEqual	expected [], got [BooleanValue(value=false)]
+testLargeExponentQtyToString	expected [string 1E+999999999 'kg'], got [StringValue(value=[object])]
+testLargeExponentQtyTimes	FHIRPath type mismatch: Cannot apply '*' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=1E+999999999), unit=StringNode(value=kg), system=StringN
+testLargeExponentQtyDivide	FHIRPath type mismatch: Cannot apply '/' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=1E+999999999), unit=StringNode(value=kg), system=StringN
+testLargeExponentQtyLowBoundary	unsupported function lowBoundary()
+testLargeExponentQtyToStringElement	expected [string 1E+999999999 'kg'], got [StringValue(value=[object])]
+testSmallExponentQtyEquivalentSameUnit	expected [boolean true], got [BooleanValue(value=false)]
+testSmallExponentQtyToString	expected [string 1E-999999999 'kg'], got [StringValue(value=[object])]
+testLargeExponentDecLowBoundary	unsupported function lowBoundary()
+testLargeExponentDecHighBoundary	unsupported function highBoundary()
+testSmallExponentDecEquivalent	expected [boolean true], got [BooleanValue(value=false)]
+testLargeExponentDateAdd	FHIRPath type mismatch: Cannot apply '+' to DateValue(year=2020, month=1, day=1) and ObjectValue(node=ObjectNode(members={value=NumberNode(value=1E+999999999), 
+testHugeRoundPrecision	expected [], got [DecimalValue(value=1.5)]
+testNegativeRoundPrecision	expected [], got [DecimalValue(value=0)]
+testHugeQtyLowBoundaryPrecision	unsupported function lowBoundary()
+testNegativeQtyHighBoundaryPrecision	unsupported function highBoundary()
+testLessOrEqual26	Malformed FHIRPath expression: invalid date or time literal '@2018-03-01T10:30:00.0'
+testLessOrEqual27	Malformed FHIRPath expression: invalid date or time literal '@T10:30:00.0'
+testLessOrEqual29	expected [boolean false], got []
+testLessOrEqual30	expected [], got [BooleanValue(value=true)]
+testGreatorOrEqual26	Malformed FHIRPath expression: invalid date or time literal '@2018-03-01T10:30:00.0'
+testGreatorOrEqual27	Malformed FHIRPath expression: invalid date or time literal '@T10:30:00.0'
+testGreatorOrEqual28	expected [boolean true], got []
+testGreaterThan26	Malformed FHIRPath expression: invalid date or time literal '@2018-03-01T10:30:00.0'
+testGreaterThan27	Malformed FHIRPath expression: invalid date or time literal '@T10:30:00.0'
+testGreaterThan30	expected [], got [BooleanValue(value=true)]
+testCombine2	unsupported function exclude()
+testCombine3	unsupported function exclude()
+testUnion8	expected [boolean true], got [BooleanValue(value=false)]
+testIntersect1	unsupported function intersect()
+testIntersect2	unsupported function intersect()
+testIntersect3	unsupported function intersect()
+testIntersect4	unsupported function intersect()
+testExclude1	unsupported function exclude()
+testExclude2	unsupported function exclude()
+testExclude3	unsupported function exclude()
+testExclude4	unsupported function exclude()
+testPlusDate2	FHIRPath type mismatch: Calendar arithmetic requires a whole number of units
+testPlusDate3	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate4	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate5	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate6	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate7	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate8	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate14	expected an error, got [DateValue(year=1974, month=1, day=25)]
+testPlusDate16	expected an error, got [DateValue(year=1974, month=12, day=25)]
+testPlusDate17	expected an error, got [DateValue(year=1976, month=12, day=25)]
+testPlusDate18	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate19	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate20	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate21	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testPlusDate22	Malformed FHIRPath expression: invalid date or time literal '@1973-12-25T00:00:00.000+10:00'
+testDiv7	expected [], got [IntegerValue(value=2147483648)]
+testSqrt1	unsupported function sqrt()
+testSqrt2	unsupported function sqrt()
+testCeiling1	unsupported function ceiling()
+testCeiling2	unsupported function ceiling()
+testCeiling3	unsupported function ceiling()
+testExp1	unsupported function exp()
+testExp2	unsupported function exp()
+testExp3	unsupported function exp()
+testFloor1	unsupported function floor()
+testFloor2	unsupported function floor()
+testFloor3	unsupported function floor()
+testLn1	unsupported function ln()
+testLn2	unsupported function ln()
+testLog1	unsupported function log()
+testLog2	unsupported function log()
+testPower1	unsupported function power()
+testPower2	unsupported function power()
+testPower3	unsupported function power()
+testTruncate1	unsupported function truncate()
+testTruncate2	unsupported function truncate()
+testTruncate3	unsupported function truncate()
+testExtension1	expected [boolean true], got [BooleanValue(value=false)]
+testExtension2	expected [boolean true], got [BooleanValue(value=false)]
+testType1	unsupported function type()
+testType1a	unsupported function type()
+testType2	unsupported function type()
+testType2a	unsupported function type()
+testType3	unsupported function type()
+testType4	unsupported function type()
+testType5	unsupported function is()
+testType6	unsupported function is()
+testType9	unsupported function type()
+testType10	unsupported function type()
+testType11	unsupported function is()
+testType12	unsupported function is()
+testType13	unsupported function is()
+testType14	unsupported function is()
+testType15	unsupported function type()
+testType16	unsupported function type()
+testType17	unsupported function is()
+testType18	unsupported function is()
+testType19	unsupported function is()
+testType20	Unsupported FHIRPath feature: type 'Patient' in is/as/ofType
+testType21	Unsupported FHIRPath feature: type 'FHIR.Patient' in is/as/ofType
+testType22	unsupported function is()
+testType23	Unsupported FHIRPath feature: type 'FHIR.`Patient`' in is/as/ofType
+testTypeA1	unsupported function is()
+testTypeA2	unsupported function is()
+testTypeA3	unsupported function is()
+testTypeA4	unsupported function is()
+testTypeA	unsupported function is()
+testConformsTo1	unsupported function conformsTo()
+testConformsTo2	unsupported function conformsTo()
+LowBoundaryDecimalDefault	unsupported function lowBoundary()
+LowBoundaryDecimal1	unsupported function lowBoundary()
+LowBoundaryDecimal2	unsupported function lowBoundary()
+LowBoundaryDecimal3	unsupported function lowBoundary()
+LowBoundaryDecimal4	unsupported function lowBoundary()
+LowBoundaryDecimal5	unsupported function lowBoundary()
+LowBoundaryNegDecimalDefault	unsupported function lowBoundary()
+LowBoundaryNegDecimal1	unsupported function lowBoundary()
+LowBoundaryNegDecimal2	unsupported function lowBoundary()
+LowBoundaryNegDecimal3	unsupported function lowBoundary()
+LowBoundaryNegDecimal4	unsupported function lowBoundary()
+LowBoundaryNegDecimal5	unsupported function lowBoundary()
+LowBoundaryDecimal6	unsupported function lowBoundary()
+LowBoundaryDecimal7	unsupported function lowBoundary()
+LowBoundaryDecimal8	unsupported function lowBoundary()
+LowBoundaryDecimal9	unsupported function lowBoundary()
+LowBoundaryDecimal10	unsupported function lowBoundary()
+LowBoundaryDecimal11	unsupported function lowBoundary()
+LowBoundaryDecimal12	unsupported function lowBoundary()
+LowBoundaryDecimal13	unsupported function lowBoundary()
+LowBoundaryDecimal14	unsupported function lowBoundary()
+LowBoundaryDecimal15	unsupported function lowBoundary()
+LowBoundaryDecimalCarry1	unsupported function lowBoundary()
+LowBoundaryDecimalCarry2	unsupported function lowBoundary()
+LowBoundaryDecimalCarry3	unsupported function lowBoundary()
+LowBoundaryDecimalBorrow1	unsupported function lowBoundary()
+LowBoundaryDecimalBorrow2	unsupported function lowBoundary()
+LowBoundaryDecimalExponent1	unsupported function lowBoundary()
+LowBoundaryDecimalExponent2	unsupported function lowBoundary()
+LowBoundaryDecimalExponent3	unsupported function lowBoundary()
+LowBoundaryDecimalExponent4	unsupported function lowBoundary()
+LowBoundaryQuantity	unsupported function lowBoundary()
+LowBoundaryDateMonth	unsupported function lowBoundary()
+LowBoundaryDateTimeMillisecond1	unsupported function lowBoundary()
+LowBoundaryDateTimeMillisecond2	unsupported function lowBoundary()
+LowBoundaryDateTimeMillisecond3	unsupported function lowBoundary()
+LowBoundaryTimeMillisecond	unsupported function lowBoundary()
+HighBoundaryDecimalDefault	unsupported function highBoundary()
+HighBoundaryDecimal1	unsupported function highBoundary()
+HighBoundaryDecimal2	unsupported function highBoundary()
+HighBoundaryDecimal3	unsupported function highBoundary()
+HighBoundaryDecimal4	unsupported function highBoundary()
+HighBoundaryDecimal5	unsupported function highBoundary()
+HighBoundaryDecimal6	unsupported function highBoundary()
+HighBoundaryDecimal7	unsupported function highBoundary()
+HighBoundaryDecimal8	unsupported function highBoundary()
+HighBoundaryDecimal9	unsupported function highBoundary()
+HighBoundaryDecimal10	unsupported function highBoundary()
+HighBoundaryDecimal11	unsupported function highBoundary()
+HighBoundaryDecimal12	unsupported function highBoundary()
+HighBoundaryDecimal13	unsupported function highBoundary()
+HighBoundaryDecimal14	unsupported function highBoundary()
+HighBoundaryDecimal15	unsupported function highBoundary()
+HighBoundaryDecimal16	unsupported function highBoundary()
+HighBoundaryDecimal	unsupported function highBoundary()
+HighBoundaryDecimalCarry1	unsupported function highBoundary()
+HighBoundaryDecimalCarry2	unsupported function highBoundary()
+HighBoundaryDecimalCarry3	unsupported function highBoundary()
+HighBoundaryDecimalCarry4	unsupported function highBoundary()
+HighBoundaryDecimalExponent1	unsupported function highBoundary()
+HighBoundaryDecimalExponent2	unsupported function highBoundary()
+HighBoundaryDecimalExponent3	unsupported function highBoundary()
+HighBoundaryDecimalExponent4	unsupported function highBoundary()
+HighBoundaryDecimalExponent5	unsupported function highBoundary()
+HighBoundaryQuantity	unsupported function highBoundary()
+HighBoundaryDateMonth	unsupported function highBoundary()
+HighBoundaryDateTimeMillisecond1	unsupported function highBoundary()
+HighBoundaryDateTimeMillisecond2	unsupported function highBoundary()
+HighBoundaryDateTimeMillisecond3	unsupported function highBoundary()
+HighBoundaryTimeMillisecond	unsupported function highBoundary()
+Comparable1	unsupported function comparable()
+Comparable2	unsupported function comparable()
+Comparable3	unsupported function comparable()
+PrecisionDecimal	unsupported function precision()
+PrecisionYear	unsupported function precision()
+PrecisionDateTimeMilliseconds	Malformed FHIRPath expression: invalid date or time literal '@2014-01-05T10:30:00.000'
+PrecisionTimeMinutes	unsupported function precision()
+PrecisionTimeMilliseconds	Malformed FHIRPath expression: invalid date or time literal '@T10:30:00.000'
+from-zulip-2	expected an error, got [BooleanValue(value=false)]
+testPolymorphicsB	expected an error, got [BooleanValue(value=true)]
+testPeriodInvariantOld	expected [boolean false], got [BooleanValue(value=true)]
+testPeriodInvariantNew	unsupported function lowBoundary()
+testFHIRPathIsFunction1	unsupported function is()
+testFHIRPathIsFunction2	unsupported function is()
+testFHIRPathIsFunction3	unsupported function is()
+testFHIRPathIsFunction4	unsupported function is()
+testFHIRPathIsFunction5	unsupported function is()
+testFHIRPathIsFunction6	unsupported function is()
+testFHIRPathIsFunction7	unsupported function is()
+testFHIRPathIsFunction8	Unsupported FHIRPath feature: type 'Age' in is/as/ofType
+testFHIRPathIsFunction10	Unsupported FHIRPath feature: type 'Duration' in is/as/ofType
+testFHIRPathAsFunction11	unsupported function as()
+testFHIRPathAsFunction12	unsupported function as()
+testFHIRPathAsFunction13	unsupported function as()
+testFHIRPathAsFunction14	unsupported function as()
+testFHIRPathAsFunction15	unsupported function as()
+testFHIRPathAsFunction16	expected [], got [StringValue(value=male)]
+testFHIRPathAsFunction17	Unsupported FHIRPath feature: type 'code' in is/as/ofType
+testFHIRPathAsFunction18	Unsupported FHIRPath feature: type 'id' in is/as/ofType
+testFHIRPathAsFunction20	Unsupported FHIRPath feature: type 'code' in is/as/ofType
+testFHIRPathAsFunction22	Unsupported FHIRPath feature: type 'HumanName' in is/as/ofType
+isEffectOnLogic3Base	expected an error, got [BooleanValue(value=false)]
+isEffectOnLogic2	expected [boolean false], got [BooleanValue(value=true)]
+isEffectOnLogic3	expected [boolean false], got [BooleanValue(value=true)]
+isGuardFnImplies	unsupported function is()
+isGuardOrTypesImplies	Unsupported FHIRPath feature: type 'instant' in is/as/ofType
+isGuardOrTypesImpliesAll	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardOrOtherImpliesBad	expected an error, got [BooleanValue(value=true)]
+isGuardOrOtherImpliesNoParensBad	expected an error, got [BooleanValue(value=true)]
+isGuardOrInnerImplies	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardAnd	expected [boolean true], got [BooleanValue(value=false)]
+isGuardOr	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardOr2	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardOrBoth	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardXorBad	expected an error, got [BooleanValue(value=true)]
+isGuardXorBad2	expected [boolean false], got [BooleanValue(value=true)]
+isGuardNotImplies	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardIifElse	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardNested	Unsupported FHIRPath feature: type 'Period' in is/as/ofType
+isGuardOtherExpressionBad	expected an error, got [BooleanValue(value=true)]
+isGuardOfType	expected [boolean true], got []
+isGuardAs	expected [boolean true], got []
+testSection1	unsupported function section()
+testSection2	unsupported function section()
+testSection3	unsupported function section()
+testSection4	unsupported function section()
+testSection5	unsupported function section()
+testSection6	unsupported function section()
+testSection7	unsupported function section()
+testSection8	Unsupported FHIRPath feature: type 'Composition' in is/as/ofType
+testSection9	unsupported function section()
+testSection10	Unsupported FHIRPath feature: type 'Patient' in is/as/ofType
+testSection14	unsupported function section()
+testSection15	unsupported function section()
+testSection16	unsupported function section()
+testSection17	unsupported function section()
+testSection18	unsupported function section()
+testSection19	unsupported function section()
+testSection20	unsupported function section()
+testEntry1	unsupported function section()
+testEntry2	unsupported function section()
+testEntry3	unsupported function section()
+testEntry4	unsupported function section()
+testEntry5	unsupported function section()
+testEntry6	unsupported function section()
+testEntry7	unsupported function section()
+testEntry8	unsupported function section()
+testEntry9	unsupported function section()
+testEntry10	unsupported function section()
+testEntry11	unsupported function section()
+testEntry13	unsupported function section()
+testEntry14	unsupported function section()
+testEntry15	unsupported function section()
+testEntry16	unsupported function section()
+testEntry17	unsupported function section()
+testEntry18	unsupported function section()
+testEntry19	unsupported function section()
+testEntry20	unsupported function section()
+testEntryIn1	unsupported function section()
+testEntryIn2	unsupported function section()
+testEntryIn3	unsupported function section()
+testEntryIn4	unsupported function section()
+testEntryIn7	unsupported function section()
+testEntryIn8	unsupported function section()
+testEntryIn9	unsupported function section()
+testResources1	unsupported function resources()
+testResources2	unsupported function resources()
+testResources3	unsupported function resources()
+testResources4	Unsupported FHIRPath feature: type 'Composition' in is/as/ofType
+testResources5	unsupported function resources()
+testResources6	unsupported function resources()
+testResources8	unsupported function resources()
+testResources9	unsupported function resources()
+testResources10	unsupported function resources()
+testResources11	unsupported function resources()
+testResources12	unsupported function resources()
+testResourcesIn1	unsupported function resourcesIn()
+testResourcesIn2	unsupported function resourcesIn()
+testResourcesIn4	unsupported function resourcesIn()
+testResourcesIn5	unsupported function resourcesIn()
+testResourcesIn6	unsupported function resourcesIn()
+testSameSubject1	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject2	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject3	Unsupported FHIRPath feature: type 'AllergyIntolerance' in is/as/ofType
+testSameSubject4	Unsupported FHIRPath feature: type 'Composition' in is/as/ofType
+testSameSubject5	Unsupported FHIRPath feature: type 'Patient' in is/as/ofType
+testSameSubject6	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject7	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject8	unsupported function section()
+testSameSubject9	Unsupported FHIRPath feature: type 'Immunization' in is/as/ofType
+testSameSubject10	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject11	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubject12	Unsupported FHIRPath feature: type 'Observation' in is/as/ofType
+testSameSubject13	Unsupported FHIRPath feature: type 'Observation' in is/as/ofType
+testSameSubject14	Unsupported FHIRPath feature: type 'Observation' in is/as/ofType
+testSameSubject15	unsupported function sameSubject()
+testSameSubject17	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testDocumentElement1	unsupported function section()
+testDocumentElement2	unsupported function resources()
+testDocumentElement3	unsupported function section()
+testDocumentElement4	unsupported function section()
+testDocumentElement5	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testDocumentElement6	Unsupported FHIRPath feature: type 'Observation' in is/as/ofType
+testResourcesAbstract1	unsupported function resources()
+testResourcesAbstract2	unsupported function resources()
+testHasCoding1	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding2	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding3	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding4	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding5	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding6	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding7	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding8	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding9	unsupported function resources()
+testHasCoding12	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding13	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding14	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding15	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding16	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding17	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding18	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding19	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding20	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding21	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasCoding22	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testIsKnown1	unsupported function section()
+testIsKnown2	unsupported function section()
+testIsKnown3	unsupported function section()
+testIsKnown4	unsupported function section()
+testIsKnown5	unsupported function section()
+testIsKnown6	unsupported function section()
+testIsKnown7	unsupported function section()
+testIsKnown8	unsupported function section()
+testIsKnown9	unsupported function section()
+testIsKnown10	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testHasData1	unsupported function section()
+testHasData2	unsupported function section()
+testHasData3	unsupported function section()
+testHasData4	unsupported function section()
+testHasData5	unsupported function section()
+testHasData6	unsupported function section()
+testHasData7	unsupported function section()
+testHasData8	Unsupported FHIRPath feature: type 'Condition' in is/as/ofType
+testSameSubjectSection1	unsupported function section()
+testSameSubjectSection2	unsupported function section()
+testSameSubjectSection3	unsupported function section()
+testSameSubjectSection4	unsupported function section()
+testSameSubjectSection5	unsupported function section()
+testSameSubjectSection6	unsupported function section()
+testSameSubjectSection7	unsupported function section()
+testSameSubjectSection8	unsupported function section()
+testSameSubjectSection9	unsupported function section()
+testTypeNames1	unsupported function is()
+testTypeNames2	unsupported function is()
+testTypeNames4	Unsupported FHIRPath feature: type 'FHIR.string' in is/as/ofType
+testTypeNames5	unsupported function is()
+testTypeNames6	unsupported function is()
+testTypeNames7	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames8	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames9	Unsupported FHIRPath feature: type 'FHIR.string' in is/as/ofType
+testTypeNames11	expected [integer 0], got [IntegerValue(value=5)]
+testTypeNames12	expected [integer 0], got [IntegerValue(value=5)]
+testTypeNames14	Unsupported FHIRPath feature: type 'FHIR.string' in is/as/ofType
+testTypeNames15	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames16	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames17	unsupported function as()
+testTypeNames18	unsupported function as()
+testTypeNames19	unsupported function as()
+testTypeNames20	unsupported function as()
+testTypeNames22	unsupported function is()
+testTypeNames23	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames24	unsupported function is()
+testTypeNames25	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames27	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames29	unsupported function is()
+testTypeNames30	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames32	Unsupported FHIRPath feature: type 'code' in is/as/ofType
+testTypeNames33	unsupported function is()
+testTypeNames34	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames35	unsupported function is()
+testTypeNames36	Unsupported FHIRPath feature: type 'FHIR.STRING' in is/as/ofType
+testTypeNames40	expected an error, got [StringValue(value=Peter), StringValue(value=James), StringValue(value=Jim), StringValue(value=Peter), StringValue(value=James)]
+testTypeNames43	unsupported function is()
+testTypeNames44	unsupported function is()
+testTypeNames45	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames46	unsupported function is()
+testTypeNames48	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames50	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames52	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames54	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames56	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames58	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames60	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames62	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames63	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames65	unsupported function is()
+testTypeNames66	unsupported function is()
+testTypeNames68	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames70	Unsupported FHIRPath feature: type 'FHIR.Quantity' in is/as/ofType
+testTypeNames71	expected [boolean false], got [BooleanValue(value=true)]
+testTypeNames74	expected [boolean true], got [BooleanValue(value=false)]
+testTypeNames75	Unsupported FHIRPath feature: type 'Patient' in is/as/ofType
+testTypeNames76	Unsupported FHIRPath feature: type 'FHIR.Patient' in is/as/ofType
+testTypeNames77	unsupported function is()
+testTypeNames78	Unsupported FHIRPath feature: type 'Resource' in is/as/ofType
+testTypeNames79	Unsupported FHIRPath feature: type 'patient' in is/as/ofType
+testTypeNames80	unsupported function type()
+testTypeNames81	unsupported function type()
+testTypeNames82	unsupported function type()
+testTypeNames83	unsupported function type()
+testTypeNames84	expected [integer 1], got [IntegerValue(value=2)]
+testTypeNames85	expected [integer 1], got [IntegerValue(value=2)]
+testFunctionArgumentContext1	unsupported function exclude()
+testFunctionArgumentContext5	unsupported function exclude()
+testFunctionArgumentContext8	expected an error, got []
+testFunctionArgumentContext9	expected an error, got []
+testResultTypes3	Unsupported FHIRPath feature: type 'FHIR.integer' in is/as/ofType
+testResultTypes4	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes10	unsupported function as()
+testResultTypes12	Unsupported FHIRPath feature: type 'FHIR.integer' in is/as/ofType
+testResultTypes13	unsupported function type()
+testResultTypes14	unsupported function type()
+testResultTypes19	expected [boolean true], got [BooleanValue(value=false)]
+testResultTypes21	Unsupported FHIRPath feature: type 'FHIR.decimal' in is/as/ofType
+testResultTypes22	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes25	Unsupported FHIRPath feature: type 'FHIR.string' in is/as/ofType
+testResultTypes26	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes29	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes43	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes50	Unsupported FHIRPath feature: type 'FHIR.date' in is/as/ofType
+testResultTypes51	FHIRPath type mismatch: Cannot apply '+' to StringValue(value=1974-12-25) and Quantity(value=1, unit=day)
+testResultTypes52	FHIRPath type mismatch: Cannot apply '+' to StringValue(value=1974-12-25) and Quantity(value=1, unit=day)
+testResultTypes54	expected [boolean true], got [BooleanValue(value=false)]
+testResultTypes55	Unsupported FHIRPath feature: type 'FHIR.Quantity' in is/as/ofType
+testResultTypes68	unsupported function is()
+testResultTypes73	expected [boolean false], got [BooleanValue(value=true)]
+testResultTypes81	expected [], got [BooleanValue(value=true)]
+testResultTypes88	expected an error, got [BooleanValue(value=true)]
+testQuantityArithmetic8	Unsupported FHIRPath feature: type 'FHIR.Quantity' in is/as/ofType
+testQuantityArithmetic9	expected [boolean false], got [BooleanValue(value=true)]
+testQuantityArithmetic10	unsupported function type()
+testQuantityArithmetic11	expected [Quantity 303 'cm'], got []
+testQuantityArithmetic12	expected [Quantity 297 'cm'], got []
+testQuantityArithmetic13	expected [Quantity 303 'cm'], got []
+testQuantityArithmetic14	expected [Quantity -297 'cm'], got []
+testQuantityArithmetic15	expected [Quantity 1002 'ug'], got []
+testQuantityArithmetic16	expected [Quantity 999 'mg'], got []
+testQuantityArithmetic17	expected [Quantity 1001 'g'], got []
+testQuantityArithmetic18	expected [Quantity 1001 'mL'], got []
+testQuantityArithmetic19	expected [Quantity 90 'min'], got []
+testQuantityArithmetic20	expected [Quantity 101 'mg/dL'], got []
+testQuantityArithmetic21	expected [boolean true], got []
+testQuantityArithmetic22	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic23	expected [boolean true], got []
+testQuantityArithmetic24	expected [boolean true], got []
+testQuantityArithmetic25	expected [boolean true], got []
+testQuantityArithmetic26	expected [boolean true], got []
+testQuantityArithmetic27	expected [boolean true], got []
+testQuantityArithmetic28	expected [boolean true], got []
+testQuantityArithmetic29	expected [boolean true], got []
+testQuantityArithmetic30	expected [boolean true], got []
+testQuantityArithmetic31	expected [boolean true], got []
+testQuantityArithmetic32	expected [boolean true], got []
+testQuantityArithmetic33	expected [boolean true], got []
+testQuantityArithmetic34	expected [Quantity 2 'mg'], got [DecimalValue(value=2)]
+testQuantityArithmetic35	expected [Quantity 2 'mg'], got [DecimalValue(value=2)]
+testQuantityArithmetic36	expected [Quantity 2 'mg'], got [DecimalValue(value=2)]
+testQuantityArithmetic37	expected [Quantity -2 'mg'], got [DecimalValue(value=-2)]
+testQuantityArithmetic38	expected [Quantity 2.5 'mg'], got [DecimalValue(value=2.5)]
+testQuantityArithmetic39	expected [Quantity 2 'mg'], got []
+testQuantityArithmetic40	expected [Quantity 2 '1'], got [DecimalValue(value=2)]
+testQuantityArithmetic42	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic43	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic44	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic45	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic46	expected [Quantity 105 '%'], got [DecimalValue(value=6)]
+testQuantityArithmetic47	expected [Quantity 105 '%'], got []
+testQuantityArithmetic48	expected [Quantity 25 '%'], got [DecimalValue(value=49.75)]
+testQuantityArithmetic49	expected [Quantity 1001 '1'], got [DecimalValue(value=2)]
+testQuantityArithmetic50	expected [Quantity 3 '{tablets}'], got [DecimalValue(value=3)]
+testQuantityArithmetic51	expected [Quantity 3 '{tablets}'], got [DecimalValue(value=3)]
+testQuantityArithmetic53	FHIRPath type mismatch: Cannot compare Quantity(value=1, unit=mg) with IntegerValue(value=0)
+testQuantityArithmetic59	expected [Quantity 6 'mg'], got [DecimalValue(value=6)]
+testQuantityArithmetic60	expected [Quantity 6 'mg'], got [DecimalValue(value=6)]
+testQuantityArithmetic61	expected [Quantity 3.0 'mg'], got [DecimalValue(value=3)]
+testQuantityArithmetic62	expected [Quantity 3 'mg'], got [DecimalValue(value=3)]
+testQuantityArithmetic63	expected [Quantity 1.5 'mg'], got [DecimalValue(value=1.5)]
+testQuantityArithmetic64	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic66	expected [boolean true], got [BooleanValue(value=false)]
+testQuantityArithmetic67	expected an error, got [DecimalValue(value=0)]
+testQuantityArithmetic68	expected an error, got [DecimalValue(value=1)]
+testQuantityArithmetic69	expected an error, got [StringValue(value=a)]
+testQuantityArithmetic89	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic90	FHIRPath type mismatch: Cannot apply '-' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic91	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic92	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic93	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic94	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic95	FHIRPath type mismatch: Cannot apply '-' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testQuantityArithmetic96	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testSystemQuantity1	expected [decimal 3], got []
+testSystemQuantity2	expected [string mg], got []
+testSystemQuantity3	expected [string days], got []
+testSystemQuantity4	expected [decimal 1001], got []
+testSystemQuantity5	expected [string mg], got []
+testSystemQuantity6	expected [boolean true], got []
+testSystemQuantity7	expected [string mg], got []
+testSystemQuantity8	expected [string 8], got []
+testSystemQuantity9	expected [string 1001], got []
+testSystemQuantity10	unsupported function toQuantity()
+testSystemQuantity11	unsupported function toQuantity()
+testSystemQuantity12	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=185), unit=StringNode(value=lbs), system=StringNode(valu
+testSystemQuantity13	expected an error, got []
+testSystemQuantity14	expected [string days], got []
+testSystemQuantity15	expected [string 5 days], got []
+testSystemQuantity16	expected [string d], got []
+testSystemQuantity17	expected [string years], got []
+testSystemQuantity18	expected [string days], got []
+testSystemQuantity19	unsupported function toQuantity()
+testSystemQuantity20	unsupported function toQuantity()
+testSystemQuantity21	unsupported function toQuantity()
+testSystemQuantity22	unsupported function toQuantity()
+testQuantityUnitOnly1	expected [], got [BooleanValue(value=true)]
+testQuantityUnitOnly2	FHIRPath type mismatch: Cannot apply '+' to ObjectValue(node=ObjectNode(members={value=NumberNode(value=1E+1), unit=StringNode(value=mg)})) and Quantity(value=1
+testQuantityUnitOnly3	expected [], got [BooleanValue(value=true)]
+testHackerReDoSMatchesFull	unsupported function matchesFull()
+testHackerReDoSReplaceMatches	unsupported function replaceMatches()
+testHackerStringReplace	not run: built to exhaust time or memory
+testHackerStringReplaceEmpty	expected an error, got [IntegerValue(value=10)]
+testHackerStringJoin	not run: built to exhaust time or memory
+testHackerCollectionSelect	not run: built to exhaust time or memory
+testHackerCollectionDescendants	not run: built to exhaust time or memory
+testHackerQuadraticEquivalent	expected an error, got [BooleanValue(value=true)]
+testHackerQuadraticUnion	not run: built to exhaust time or memory
+testHackerQuadraticSort	not run: built to exhaust time or memory
+testHackerTraceHuge	not run: built to exhaust time or memory
+testHackerNumberPower	unsupported function power()
+testHackerNumberDecimalPower	unsupported function power()
+testHackerNumberBigQuantity	unsupported function toQuantity()
+testHackerNumberRound	expected [], got [DecimalValue(value=1.5)]
+testHackerNumberBoundary	unsupported function lowBoundary()
+testHackerNumberDateAdd	FHIRPath type mismatch: Date arithmetic failed: Invalid value for Year (valid values -999999999 - 999999999): 1000000000000002014
+testHackerNumberDateAddSeconds	FHIRPath type mismatch: Date arithmetic failed: Invalid value for EpochDay (valid values -365243219162 - 365241780471): 11574074090510
+testHackerNumberLongString	not run: built to exhaust time or memory
+testHackerNumberIntegerAdd	expected [], got [IntegerValue(value=2147483648)]
+testHackerNumberIntegerSubtract	expected [], got [IntegerValue(value=-2147483649)]
+testHackerNumberIntegerMultiply	expected [], got [IntegerValue(value=4294967296)]
+testHackerNumberIntegerSquare	unsupported function aggregate()
+testHackerNumberDecimalSquare	unsupported function aggregate()

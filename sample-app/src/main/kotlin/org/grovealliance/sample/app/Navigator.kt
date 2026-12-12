@@ -10,6 +10,7 @@ package org.grovealliance.sample.app
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import org.grovealliance.ui.EventSink
+import org.grovealliance.ui.StringResource
 
 class Navigator {
     private val eventsSink = EventSink<NavigationEvent>()
@@ -26,7 +27,9 @@ sealed interface NavigationEvent {
     data object AccountLogin : NavigationEvent
     data object AccountOverview : NavigationEvent
     data object LicenseInformation : NavigationEvent
+    data object Questionnaire : NavigationEvent
     data object PopBackStack : NavigationEvent
+    data class ShowMessage(val message: StringResource) : NavigationEvent
     data object NavigateUp : NavigationEvent
 }
 
@@ -46,4 +49,7 @@ sealed interface Routes : NavKey {
 
     @Serializable
     data object LicenseInformation : Routes
+
+    @Serializable
+    data object Questionnaire : Routes
 }

@@ -87,7 +87,7 @@ class GroveSectionBuilderTest {
     @Test
     fun `built collections are independent of later builder mutations`() {
         // given
-        lateinit var sectionsScope: GroveSectionsBuilderScope
+        lateinit var sectionsScope: GroveSectionListBuilderScope
         lateinit var sectionScope: GroveSectionBuilderScope
         lateinit var cardScope: GroveCardBuilderScope
         val list = groveSectionList {

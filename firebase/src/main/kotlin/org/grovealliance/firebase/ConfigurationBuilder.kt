@@ -11,7 +11,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import org.grovealliance.core.ConfigurationBuilder
 import org.grovealliance.core.DependenciesGraph
-import org.grovealliance.core.GroveDsl
+import org.grovealliance.core.DependencyFactory
 
 /**
  * Convenience for registering the [FirebaseAppConfiguration] module to the Grove configuration.
@@ -31,9 +31,8 @@ import org.grovealliance.core.GroveDsl
  * @param onInitialized Setup that has to run before any other Firebase API is used, such as
  * `FirebaseFirestore.setFirestoreSettings`. See [FirebaseAppConfiguration].
  */
-@GroveDsl
 fun ConfigurationBuilder.firebaseApp(
-    options: DependenciesGraph.() -> FirebaseOptions? = { null },
+    options: DependencyFactory<FirebaseOptions?> = { null },
     onInitialized: DependenciesGraph.(FirebaseApp) -> Unit = {},
 ) {
     module<FirebaseAppConfiguration> {

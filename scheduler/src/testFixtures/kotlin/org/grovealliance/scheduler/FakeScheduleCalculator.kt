@@ -9,7 +9,7 @@
 
 package org.grovealliance.scheduler
 
-import org.grovealliance.core.time.FakeTimeProvider
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.scheduler.internal.CompletionPolicyEvaluator
 import org.grovealliance.scheduler.internal.OccurrenceGenerator
 import org.grovealliance.scheduler.internal.ScheduleCalculatorImpl

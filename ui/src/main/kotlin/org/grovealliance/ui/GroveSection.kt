@@ -54,10 +54,24 @@ data class GroveSection(
     val isEmpty: Boolean
         get() = title == null && subtitle == null && footer == null && elements.all { it is Element.Card && it.rows.isEmpty() }
 
+    /**
+     * The keys of the items this section adds to a list, in their order.
+     */
+    internal fun itemKeys(): List<String> = buildList {
+        if (hasHeader) add(TITLE_KEY.itemKey())
+        elements.forEach { element ->
+            when (element) {
+                is Element.Card -> element.rows.forEach { row -> add("${element.key.itemKey()}-${row.key}") }
+                is Element.Content -> add(element.key.itemKey())
+            }
+        }
+        if (footer != null) add(FOOTER_KEY.itemKey())
+    }
+
     @Composable
     override fun items(): LazyListScope.() -> Unit = {
-        if (title != null || subtitle != null) {
-            item(key = "$key-title") {
+        if (hasHeader) {
+            item(key = TITLE_KEY.itemKey()) {
                 SectionHeader(
                     title = title,
                     subtitle = subtitle,
@@ -67,13 +81,13 @@ data class GroveSection(
         elements.forEachIndexed { index, element ->
             when (element) {
                 is Element.Card -> cardRows(
-                    key = "$key-${element.key}",
+                    key = element.key.itemKey(),
                     rows = element.rows,
                     shape = element.shape,
                     showDividers = element.showDividers,
                     isSpacedFromPrevious = index > 0,
                 )
-                is Element.Content -> item(key = "$key-${element.key}") {
+                is Element.Content -> item(key = element.key.itemKey()) {
                     element.content.Content(
                         modifier = Modifier
                             .animateItem()
@@ -84,8 +98,18 @@ data class GroveSection(
             }
         }
         footer?.let { footer ->
-            item(key = "$key-footer") { SectionFooter(footer = footer) }
+            item(key = FOOTER_KEY.itemKey()) { SectionFooter(footer = footer) }
         }
+    }
+
+    private val hasHeader: Boolean
+        get() = title != null || subtitle != null
+
+    private fun String.itemKey(): String = "$key-$this"
+
+    private companion object {
+        const val TITLE_KEY = "title"
+        const val FOOTER_KEY = "footer"
     }
 
     /**

@@ -36,23 +36,51 @@ path = [
 SPDX-FileCopyrightText = "2026 Stanford University and the project authors (see CONTRIBUTORS.md)"
 SPDX-License-Identifier = "MIT"
 
-# Module READMEs carry no license header, so they are covered here.
+# Example questionnaires of the sample app and the questionnaire tests, covered as folders rather
+# than by a sidecar each.
 [[annotations]]
 path = [
-    "fhir-contract/README.md",
-    "health-bulk-export/README.md",
-    "health-fhir/README.md",
-    "license/README.md",
+    "questionnaire/src/test/resources/goldens/**",
+    "questionnaire/src/test/resources/questionnaires/**",
+    "questionnaire/src/test/resources/responses/**",
+    "sample-app/src/main/assets/questionnaires/**",
 ]
 SPDX-FileCopyrightText = "2026 Stanford University and the project authors (see CONTRIBUTORS.md)"
 SPDX-License-Identifier = "MIT"
 
-# Verbatim copies of grove-fhir's exchange protocol catalog and conformance corpora, which the tests run.
+# Module READMEs, and the text files beside the HL7 suite, carry no license header, so they are covered here.
+[[annotations]]
+path = [
+    "fhir-contract/README.md",
+    "fhir-path/README.md",
+    "fhir-path/src/test/resources/hl7/README.md",
+    "fhir-path/src/test/resources/hl7/known-failures.txt",
+    "health-bulk-export/README.md",
+    "health-fhir/README.md",
+    "license/README.md",
+    "questionnaire/README.md",
+]
+SPDX-FileCopyrightText = "2026 Stanford University and the project authors (see CONTRIBUTORS.md)"
+SPDX-License-Identifier = "MIT"
+
+# Verbatim copies of grove-fhir's exchange protocol catalog, conformance corpora and questionnaire pair,
+# which the tests run.
 [[annotations]]
 path = [
     "fhir-contract/src/test/resources/grove-fhir/exchange-protocol.json",
     "fhir-contract/src/test/resources/grove-fhir/corpora/**",
     "health-fhir/src/test/resources/grove-fhir/corpora/**",
+    "questionnaire/src/test/resources/grove-fhir/pairs/**",
 ]
 SPDX-FileCopyrightText = "2026 Schmiedmayer Lab and the project authors (see https://github.com/SchmiedmayerLab/grove-fhir)"
 SPDX-License-Identifier = "MIT"
+
+# The HL7 FHIRPath test suite and its example resources, from fhir-test-cases. The XML examples are
+# converted to JSON without other changes; see fhir-path/src/test/resources/hl7/README.md.
+[[annotations]]
+path = [
+    "fhir-path/src/test/resources/hl7/tests-fhir-r4.xml",
+    "fhir-path/src/test/resources/hl7/input/**",
+]
+SPDX-FileCopyrightText = "HL7 International and the fhir-test-cases contributors (see https://github.com/FHIR/fhir-test-cases)"
+SPDX-License-Identifier = "Apache-2.0"

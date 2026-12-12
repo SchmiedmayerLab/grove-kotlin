@@ -7,7 +7,7 @@
 
 package org.grovealliance.health.export.internal
 
-import org.grovealliance.core.time.TimeProvider
+import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.health.AnyRecordType
 import org.grovealliance.health.RecordType
 import org.grovealliance.health.export.ExportBatch

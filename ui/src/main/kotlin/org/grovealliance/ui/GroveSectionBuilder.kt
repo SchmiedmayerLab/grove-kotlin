@@ -17,8 +17,10 @@ annotation class GroveSectionDsl
 
 /** Builds sections in display order, for [groveSections] and [groveSectionList]. */
 @GroveSectionDsl
-class GroveSectionsBuilderScope internal constructor() {
+class GroveSectionListBuilderScope internal constructor() {
     private val sections = mutableListOf<GroveSection>()
+    private var events: EventSourceFlow<GroveSectionList.Event>? = null
+    private var dismissesKeyboardOnDrag = false
 
     /** Builds and adds a section identified by [key] within the hosting list. */
     fun section(key: String, scope: GroveSectionBuilderScope.() -> Unit) {
@@ -35,7 +37,21 @@ class GroveSectionsBuilderScope internal constructor() {
         this.sections.addAll(sections)
     }
 
-    internal fun build(): List<GroveSection> = sections.toList()
+    /** Sets the requests that scroll the list from outside; applies to [groveSectionList] only. */
+    fun events(events: EventSourceFlow<GroveSectionList.Event>) {
+        this.events = events
+    }
+
+    /** Sets whether dragging the list hides the keyboard; applies to [groveSectionList] only. */
+    fun dismissesKeyboardOnDrag(enabled: Boolean = true) {
+        dismissesKeyboardOnDrag = enabled
+    }
+
+    internal fun build() = GroveSectionList(
+        sections = sections.toList(),
+        events = events,
+        dismissesKeyboardOnDrag = dismissesKeyboardOnDrag,
+    )
 }
 
 /** Builds a [GroveSection] with optional text and ordered card or content elements. */
@@ -172,14 +188,15 @@ fun groveCard(
     GroveCardBuilderScope(key = key, shape = shape, showDividers = showDividers).apply(scope).build()
 
 /** Builds an ordered list of sections, for layouts that supply their own lazy list. */
-fun groveSections(scope: GroveSectionsBuilderScope.() -> Unit): List<GroveSection> =
-    GroveSectionsBuilderScope().apply(scope).build()
+fun groveSections(scope: GroveSectionListBuilderScope.() -> Unit): List<GroveSection> =
+    groveSectionList(scope).sections
 
 /**
- * Builds a section list using the same section DSL as [groveSections].
+ * Builds a section list using the same section DSL as [groveSections], plus the list's own settings.
  *
  * ```kotlin
  * val list = groveSectionList {
+ *     events(scrollEvents)
  *     section(key = "app") {
  *         title("App")
  *         card(key = "info") { row(key = "version", content = versionRow) }
@@ -188,5 +205,5 @@ fun groveSections(scope: GroveSectionsBuilderScope.() -> Unit): List<GroveSectio
  * }
  * ```
  */
-fun groveSectionList(scope: GroveSectionsBuilderScope.() -> Unit): GroveSectionList =
-    GroveSectionList(sections = groveSections(scope))
+fun groveSectionList(scope: GroveSectionListBuilderScope.() -> Unit): GroveSectionList =
+    GroveSectionListBuilderScope().apply(scope).build()

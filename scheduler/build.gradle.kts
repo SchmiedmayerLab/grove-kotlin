@@ -21,7 +21,7 @@ dependencies {
     api(project(":foundation"))
     implementation(project(":core-coroutines"))
     implementation(project(":core-logging"))
-    implementation(project(":core-time"))
+    implementation(project(":core-foundation"))
     implementation(project(":resources"))
     implementation(project(":storage-local"))
 
@@ -36,10 +36,10 @@ dependencies {
 
     testFixturesImplementation(libs.bundles.ktx.coroutines)
     testFixturesImplementation(testFixtures(project(":foundation")))
-    testFixturesImplementation(testFixtures(project(":core-time")))
+    testFixturesImplementation(testFixtures(project(":core-foundation")))
 
     testImplementation(libs.bundles.unit.testing)
-    testImplementation(testFixtures(project(":core-time")))
+    testImplementation(testFixtures(project(":core-foundation")))
     androidTestImplementation(libs.bundles.integration.testing)
     androidTestImplementation(libs.androidx.test.rules)
 }

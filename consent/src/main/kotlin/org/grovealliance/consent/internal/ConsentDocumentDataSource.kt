@@ -11,6 +11,7 @@ import android.content.Context
 import kotlinx.coroutines.withContext
 import org.grovealliance.consent.ConsentConfiguration
 import org.grovealliance.consent.ConsentDocument
+import org.grovealliance.core.DependenciesGraph
 import org.grovealliance.core.coroutines.Concurrency
 import org.grovealliance.markdown.MarkdownDocument
 
@@ -32,11 +33,12 @@ internal interface ConsentDocumentDataSource {
  */
 internal class ConsentDocumentDataSourceImpl(
     private val context: Context,
+    private val graph: DependenciesGraph,
     private val configuration: ConsentConfiguration,
     private val concurrency: Concurrency,
 ) : ConsentDocumentDataSource {
     override suspend fun loadDocument(): MarkdownDocument = withContext(concurrency.ioDispatcher()) {
-        val markdownText = when (val source = configuration.document()) {
+        val markdownText = when (val source = configuration.document(graph)) {
             is ConsentDocument.Text -> source.text
             is ConsentDocument.Asset -> context.assets.open(source.filename).bufferedReader().use { it.readText() }
         }

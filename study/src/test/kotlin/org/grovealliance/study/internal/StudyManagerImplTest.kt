@@ -10,7 +10,8 @@ package org.grovealliance.study.internal
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.grovealliance.core.time.FakeTimeProvider
+import org.grovealliance.core.foundation.FakeLocaleProvider
+import org.grovealliance.core.foundation.FakeTimeProvider
 import org.grovealliance.foundation.fixtures.UUIDFixtures
 import org.grovealliance.health.CollectionMode
 import org.grovealliance.health.FakeHealth
@@ -52,6 +53,7 @@ class StudyManagerImplTest {
     private val scheduleCalculator = FakeScheduleCalculator()
     private val dao = FakeStudyEnrollmentDao()
     private val timeProvider = FakeTimeProvider()
+    private val localeProvider = FakeLocaleProvider()
     private val compiler = ScheduleCompiler(scheduleCalculator, timeProvider)
     private val health = FakeHealth()
     private val managerScope = TestScope()
@@ -340,7 +342,7 @@ class StudyManagerImplTest {
                 configuration = it,
             )
         },
-        environment = StudyEnvironment(preferredLocale = Locale.forLanguageTag("en-US")),
+        localeProvider = localeProvider,
     )
 
     /**
