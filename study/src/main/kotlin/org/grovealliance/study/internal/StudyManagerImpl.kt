@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.grovealliance.core.coroutines.runCatchingAsync
 import org.grovealliance.core.foundation.LocaleProvider
 import org.grovealliance.core.foundation.TimeProvider
 import org.grovealliance.core.logging.groveLogger
@@ -77,6 +78,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
     private var preferredLocale: Locale = localeProvider.getCurrentLocale()
     private val zone: ZoneId = timeProvider.currentZone()
     private val knownBundles = ConcurrentHashMap<UUID, StudyBundle>()
+    private val storedBundles = ConcurrentHashMap<UUID, StudyBundle>()
     private val healthConfigurationMutex = Mutex()
 
     override val enrollments: Flow<List<StudyEnrollment>> =
@@ -97,6 +99,19 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
     override suspend fun enrollment(id: UUID): StudyEnrollment? =
         enrollmentDao.byId(id.toString())?.let { mapper.mapModel(it) }
 
+    override suspend fun studyBundle(enrollment: StudyEnrollment): StudyBundle? =
+        storedBundle(enrollment.id)?.takeIf { it.studyDefinition.studyRevision == enrollment.studyRevision }
+
+    /**
+     * The bundle stored for the enrollment with [enrollmentId], opened once and kept until it is
+     * replaced or deleted; `null` when none is stored or it cannot be opened.
+     */
+    private suspend fun storedBundle(enrollmentId: UUID): StudyBundle? =
+        storedBundles[enrollmentId] ?: runCatchingAsync { bundleStore.open(enrollmentId) }
+            .onFailure { logger.e(it) { "Unable to open the study bundle stored for an enrollment." } }
+            .getOrNull()
+            ?.also { storedBundles[enrollmentId] = it }
+
     override suspend fun enroll(studyBundle: StudyBundle, enrollmentDate: Instant?) {
         val date = enrollmentDate ?: timeProvider.nowInstant()
         val definition = studyBundle.studyDefinition
@@ -114,6 +129,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
 
         val enrollmentId = UUID.randomUUID()
         val storedBundle = bundleStore.store(enrollmentId, studyBundle)
+        storedBundles[enrollmentId] = storedBundle
         val enrollment = StudyEnrollment(
             id = enrollmentId,
             enrollmentDate = date,
@@ -136,6 +152,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
         deleteTasksWithPrefix(StudyTaskId.prefix(enrollment.studyId))
         enrollmentDao.delete(enrollment.id.toString())
         bundleStore.delete(enrollment.id)
+        storedBundles.remove(enrollment.id)
         updateHealthConfiguration()
     }
 
@@ -157,6 +174,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
             for (entity in outdated) {
                 val enrollmentId = UUID.fromString(entity.id)
                 val storedBundle = bundleStore.store(enrollmentId, bundle)
+                storedBundles[enrollmentId] = storedBundle
                 enrollmentDao.updateRevision(entity.id, definition.studyRevision.toLong())
                 val updated = mapper.mapModel(entity).copy(studyRevision = definition.studyRevision)
                 registerStudyTasks(updated, storedBundle)
@@ -179,6 +197,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
     override suspend fun removeOrphanedStudyBundles() {
         val activeIds = enrollmentDao.all().map { UUID.fromString(it.id) }.toSet()
         bundleStore.deleteOrphans(activeIds)
+        storedBundles.keys.retainAll(activeIds)
     }
 
     private suspend fun resolveReenrollment(
@@ -210,7 +229,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
 
     private suspend fun registerStoredEnrollmentTasks() {
         for (enrollment in studyEnrollments()) {
-            val bundle = bundleStore.open(enrollment.id) ?: continue
+            val bundle = storedBundle(enrollment.id) ?: continue
             registerStudyTasks(enrollment, bundle)
         }
     }
@@ -394,7 +413,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
                 val studyContext = task.context[StudyContextKey] ?: return@collect
                 val enrollment = studyEnrollments().firstOrNull { it.id == studyContext.enrollmentId }
                     ?: return@collect
-                val bundle = bundleStore.open(enrollment.id) ?: return@collect
+                val bundle = storedBundle(enrollment.id) ?: return@collect
                 handleLifecycleEvent(
                     StudyLifecycleEvent.CompletedTask(studyContext.componentId),
                     enrollment,
@@ -424,7 +443,7 @@ internal class StudyManagerImpl @Suppress("detekt:LongParameterList") constructo
         healthConfigurationMutex.withLock {
             healthCollector.update(
                 knownBundles = knownBundles.values.toList(),
-                enrolledBundles = studyEnrollments().mapNotNull { bundleStore.open(it.id) },
+                enrolledBundles = studyEnrollments().mapNotNull { storedBundle(it.id) },
             )
         }
     }

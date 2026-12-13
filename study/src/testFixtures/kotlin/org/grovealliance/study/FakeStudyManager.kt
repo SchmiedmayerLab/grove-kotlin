@@ -25,6 +25,7 @@ import java.util.UUID
 class FakeStudyManager : StudyManager {
 
     private val state = MutableStateFlow<List<StudyEnrollment>>(emptyList())
+    private val storedBundles = mutableMapOf<UUID, StudyBundle>()
 
     /**
      * The locale last passed to [updatePreferredLocale], or `null` if it was never called.
@@ -41,6 +42,16 @@ class FakeStudyManager : StudyManager {
         state.value = enrollments
     }
 
+    /**
+     * Sets the bundle [studyBundle] returns for the enrollment with [enrollmentId], or removes it
+     * when [bundle] is `null`.
+     */
+    fun setStudyBundle(enrollmentId: UUID, bundle: StudyBundle?) {
+        if (bundle == null) storedBundles.remove(enrollmentId) else storedBundles[enrollmentId] = bundle
+    }
+
+    override suspend fun studyBundle(enrollment: StudyEnrollment): StudyBundle? = storedBundles[enrollment.id]
+
     override suspend fun studyEnrollments(): List<StudyEnrollment> = state.value
 
     override suspend fun enrollment(id: UUID): StudyEnrollment? = state.value.firstOrNull { it.id == id }
@@ -54,10 +65,12 @@ class FakeStudyManager : StudyManager {
             studyId = definition.id,
             studyRevision = definition.studyRevision,
         )
+        storedBundles[enrollment.id] = studyBundle
         state.value = state.value.filterNot { it.studyId == definition.id } + enrollment
     }
 
     override suspend fun unenroll(enrollment: StudyEnrollment) {
+        storedBundles.remove(enrollment.id)
         state.value = state.value.filterNot { it.id == enrollment.id }
     }
 
@@ -65,6 +78,7 @@ class FakeStudyManager : StudyManager {
         for (bundle in studyBundles) {
             state.value = state.value.map { enrollment ->
                 if (enrollment.studyId == bundle.id) {
+                    storedBundles[enrollment.id] = bundle
                     enrollment.copy(studyRevision = bundle.studyDefinition.studyRevision)
                 } else {
                     enrollment

@@ -8,6 +8,7 @@
 package org.grovealliance.study.internal
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.grovealliance.core.foundation.FakeLocaleProvider
@@ -58,6 +59,7 @@ class StudyManagerImplTest {
     private val health = FakeHealth()
     private val managerScope = TestScope()
     private lateinit var bundleStore: BundleStore
+    private lateinit var bundleStoreDir: File
 
     @get:Rule
     val tempFolder = TemporaryFolder()
@@ -68,7 +70,11 @@ class StudyManagerImplTest {
         timeProvider.setZone(zone = zone)
         scheduleCalculator.setNow(instant = now)
         scheduleCalculator.setZone(zone = zone)
-        bundleStore = BundleStore(tempFolder.newFolder("study-bundles"))
+        bundleStoreDir = tempFolder.newFolder("study-bundles")
+        bundleStore = BundleStore(
+            baseDir = bundleStoreDir,
+            ioDispatcher = Dispatchers.Unconfined,
+        )
     }
 
     @Test
@@ -186,6 +192,82 @@ class StudyManagerImplTest {
         // then
         assertThat(mgr.studyEnrollments()).hasSize(1)
         assertThat(mgr.studyEnrollments().single().studyRevision).isEqualTo(2u)
+    }
+
+    @Test
+    fun `the enrollment's study bundle is the stored copy of the enrolled revision`() = runTest {
+        // given
+        val source = exampleBundle(revision = 1)
+        val mgr = manager()
+        mgr.enroll(source)
+        source.bundleDir.deleteRecursively()
+
+        // when
+        val bundle = mgr.studyBundle(mgr.studyEnrollments().single())
+
+        // then
+        assertThat(bundle?.studyDefinition?.studyRevision).isEqualTo(1u)
+        assertThat(bundle?.bundleDir).isNotEqualTo(source.bundleDir)
+        assertThat(bundle?.consentText(Locale.US)).isNotNull()
+    }
+
+    @Test
+    fun `the enrollment's study bundle opens again after a restart`() = runTest {
+        // given
+        manager().enroll(exampleBundle())
+        val restarted = manager()
+
+        // when
+        val bundle = restarted.studyBundle(restarted.studyEnrollments().single())
+
+        // then
+        assertThat(bundle?.studyDefinition?.id).isEqualTo(studyId)
+    }
+
+    @Test
+    fun `a revision update replaces the enrollment's study bundle`() = runTest {
+        // given
+        val mgr = manager()
+        mgr.enroll(exampleBundle())
+        val outdated = mgr.studyEnrollments().single()
+
+        // when
+        mgr.informAboutStudies(listOf(exampleBundle(revision = 2)))
+        val updated = mgr.studyEnrollments().single()
+
+        // then
+        assertThat(mgr.studyBundle(updated)?.studyDefinition?.studyRevision).isEqualTo(2u)
+        assertThat(manager().studyBundle(updated)?.studyDefinition?.studyRevision).isEqualTo(2u)
+        assertThat(mgr.studyBundle(outdated)).isNull()
+    }
+
+    @Test
+    fun `an unenrolled enrollment has no study bundle`() = runTest {
+        // given
+        val mgr = manager()
+        mgr.enroll(exampleBundle())
+        val enrollment = mgr.studyEnrollments().single()
+
+        // when
+        mgr.unenroll(enrollment)
+
+        // then
+        assertThat(mgr.studyBundle(enrollment)).isNull()
+    }
+
+    @Test
+    fun `an enrollment whose stored study bundle cannot be opened has none`() = runTest {
+        // given
+        manager().enroll(exampleBundle())
+        val restarted = manager()
+        val enrollment = restarted.studyEnrollments().single()
+        File(bundleStoreDir, "${enrollment.id}.studybundle/definition.json").writeText("{}")
+
+        // when
+        val bundle = restarted.studyBundle(enrollment)
+
+        // then
+        assertThat(bundle).isNull()
     }
 
     @Test
