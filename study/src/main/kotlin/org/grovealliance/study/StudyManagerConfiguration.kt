@@ -39,7 +39,10 @@ fun ConfigurationBuilder.studyManager(
         ).build()
     }
     singleton {
-        BundleStore(File(appContext().filesDir, STUDY_BUNDLES_DIRECTORY))
+        BundleStore(
+            baseDir = File(appContext().filesDir, STUDY_BUNDLES_DIRECTORY),
+            ioDispatcher = dependency<Concurrency>().ioDispatcher(),
+        )
     }
     factory { StudyEnrollmentMapper() }
     factory {

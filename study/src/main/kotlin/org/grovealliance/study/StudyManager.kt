@@ -66,6 +66,17 @@ interface StudyManager : Module {
     suspend fun enrollment(id: UUID): StudyEnrollment?
 
     /**
+     * The study bundle of [enrollment]'s revision, as stored with the enrollment when it was created
+     * or last updated to a newer revision.
+     *
+     * The stored bundle is available without a network connection and across launches. Returns
+     * `null` when no bundle is stored for [enrollment], when the stored bundle cannot be opened, or
+     * when it describes another revision than [enrollment]'s, as it does for an enrollment read
+     * before an update to a newer revision.
+     */
+    suspend fun studyBundle(enrollment: StudyEnrollment): StudyBundle?
+
+    /**
      * Deletes study-domain tasks that no longer correspond to any current enrollment.
      */
     suspend fun removeOrphanedTasks()
