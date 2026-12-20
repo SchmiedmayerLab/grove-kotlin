@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.grovealliance.testing.screenshot.ScreenshotTest
 import org.grovealliance.ui.theme.Colors
 import org.grovealliance.ui.theme.Spacings
@@ -125,6 +126,31 @@ class GroveScaffoldScreenshotTest : ScreenshotTest() {
         screenshot(state = scaffoldState(), backgroundContent = { BackgroundContent() })
     }
 
+    @Test
+    fun `GroveScaffold with app bar and nav bar screenshot`() {
+        screenshot(
+            state = scaffoldState(
+                appBar = appBar(),
+                navBar = navBar(),
+            )
+        )
+    }
+
+    @Test
+    fun `GroveScaffold with nav bar only screenshot`() {
+        screenshot(state = scaffoldState(navBar = navBar()))
+    }
+
+    @Test
+    fun `GroveScaffold with app bar and default nav bar screenshot`() {
+        screenshot(
+            state = scaffoldState(
+                appBar = appBar(),
+                navBar = defaultNavBar(),
+            )
+        )
+    }
+
     private fun screenshot(
         state: GroveScaffoldState,
         backgroundContent: @Composable BoxScope.() -> Unit = {},
@@ -150,14 +176,26 @@ class GroveScaffoldScreenshotTest : ScreenshotTest() {
         if (withBack) back { }
     }
 
+    private fun navBar() = groveFloatingNavBar(selectedIndex = MutableStateFlow(0)) { navBarItems() }
+
+    private fun defaultNavBar() = groveDefaultNavBar(selectedIndex = MutableStateFlow(0)) { navBarItems() }
+
+    private fun GroveNavBarBuilderScope.navBarItems() {
+        item(title = StringResource("People"), image = ImageResource(Icons.Default.Person)) {}
+        item(title = StringResource("Favorites"), image = ImageResource(Icons.Default.Star)) {}
+        item(title = StringResource("Settings"), image = ImageResource(Icons.Default.Settings)) {}
+    }
+
     private fun scaffoldState(
         appBar: GroveAppBar? = null,
+        navBar: GroveNavBar? = null,
         toast: GroveToast? = null,
         bottomSheet: BottomSheetComposableContent? = null,
         dialog: DialogComposableContent? = null,
         overlay: ComposableContent? = null,
     ) = GroveScaffoldState(
         appBar = appBar,
+        navBar = navBar,
         toast = toast,
         bottomSheet = bottomSheet,
         dialog = dialog,

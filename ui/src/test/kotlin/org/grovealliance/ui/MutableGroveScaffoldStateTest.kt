@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.grovealliance.core.coroutines.coroutinesLauncher
 import org.junit.Test
@@ -30,6 +31,23 @@ class MutableGroveScaffoldStateTest {
         ),
         onDismiss = { dismissCount++ },
     )
+
+    @Test
+    fun `shows and hides the nav bar`() {
+        // given
+        val navBar = groveFloatingNavBar(selectedIndex = MutableStateFlow(0)) {
+            item(title = StringResource("Home")) {}
+        }
+
+        // when
+        state.setNavBar(navBar = navBar)
+        val shown = state.widgets.value.navBar
+        state.setNavBar(navBar = null)
+
+        // then
+        assertThat(shown).isEqualTo(navBar)
+        assertThat(state.widgets.value.navBar).isNull()
+    }
 
     @Test
     fun `shows no dialog at first`() {

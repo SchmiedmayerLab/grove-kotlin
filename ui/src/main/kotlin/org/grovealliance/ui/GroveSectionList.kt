@@ -11,11 +11,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +42,9 @@ import kotlin.time.Duration
 
 /**
  * The [sections] in one lazy list, in their given order, set apart from each other. Sections
- * adding no items take no space. The list scrolls on the [events] it receives.
+ * adding no items take no space. The list scrolls on the [events] it receives. Behind an app
+ * bar or a nav bar, its start and end rest clear of the bar. A list at its start stays there when
+ * items are added above; a scrolled one keeps its place.
  *
  * @param sections the sections, top to bottom
  * @param events requests to scroll the list, or `null` when nothing scrolls it from outside
@@ -144,10 +146,15 @@ data class GroveSectionList(
             }
         }
 
+        DisposableEffect(itemKeys().firstOrNull()) {
+            if (state.isAtStart) state.requestScrollToItem(index = 0)
+            onDispose {}
+        }
+
         LazyColumn(
             modifier = modifier.onFocusChanged { holdsFocus = it.hasFocus },
             state = state,
-            contentPadding = PaddingValues(Spacings.medium),
+            contentPadding = GroveScreenInsets.listContentPadding(),
         ) {
             sectionItems.forEachIndexed { index, items ->
                 if (index > 0) {
@@ -236,6 +243,9 @@ data class GroveSectionList(
             animationSpec = tween(durationMillis = SCROLL_DURATION_MILLIS, easing = FastOutSlowInEasing),
         )
     }
+
+    private val LazyListState.isAtStart: Boolean
+        get() = firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0
 
     private fun gapKey(section: GroveSection): String = "${section.key}-gap"
 
