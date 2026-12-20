@@ -65,6 +65,24 @@ class GroveSectionListTest {
     }
 
     @Test
+    fun `indicesOf spans every item of a section without the gap before it`() {
+        // when
+        val indices = listOf("profile", "support").map { list.indicesOf(it) }
+
+        // then
+        assertThat(indices).containsExactly(0..4, 6..6).inOrder()
+    }
+
+    @Test
+    fun `indicesOf returns null for an unknown section or one adding no items`() {
+        // when
+        val indices = listOf("unknown", "empty").map { list.indicesOf(it) }
+
+        // then
+        assertThat(indices).containsExactly(null, null)
+    }
+
+    @Test
     fun `indexOf returns null for an unknown key`() {
         // when
         val index = list.indexOf("unknown")

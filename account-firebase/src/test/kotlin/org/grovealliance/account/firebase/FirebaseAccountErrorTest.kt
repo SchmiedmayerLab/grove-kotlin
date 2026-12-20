@@ -8,6 +8,7 @@
 package org.grovealliance.account.firebase
 
 import com.google.common.truth.Truth.assertThat
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthException
 import org.grovealliance.resources.Strings
 import org.grovealliance.ui.StringResource
@@ -43,6 +44,16 @@ class FirebaseAccountErrorTest {
         // then
         assertThat(error).isInstanceOf(FirebaseAccountError.InvalidCredentials::class.java)
         assertThat(error.failureMessage).isEqualTo(StringResource(Strings.firebase_account_error_invalid_credentials))
+    }
+
+    @Test
+    fun `recognises a lost connection`() {
+        // when
+        val error = FirebaseAccountError.from(throwable = FirebaseNetworkException("Unreachable host."))
+
+        // then
+        assertThat(error).isInstanceOf(FirebaseAccountError.NetworkError::class.java)
+        assertThat(error.failureMessage).isEqualTo(StringResource(Strings.firebase_account_error_network))
     }
 
     @Test

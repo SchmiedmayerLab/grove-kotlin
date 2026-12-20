@@ -98,7 +98,9 @@ internal class QuestionnaireEntryRowMapperImpl(
                     placeholder = placeholder,
                     suffix = null,
                     keyboardType = keyboardType(kind),
+                    hasNextField = input.hasNextField,
                     onValueChange = onValueChange,
+                    onDone = input.onTypingFinished,
                 )
             },
         )
@@ -170,6 +172,7 @@ internal class QuestionnaireEntryRowMapperImpl(
                 else -> InputFieldRow.Suffix.Label(text = StringResource(kind.unit.resolved(language)))
             },
             keyboardType = if (mode.integer) KeyboardType.Number else KeyboardType.Decimal,
+            hasNextField = input.hasNextField,
             onValueChange = { value ->
                 val number = formatter.parseNumber(value)
                 val entry = current()
@@ -182,6 +185,7 @@ internal class QuestionnaireEntryRowMapperImpl(
                 )
                 input.onAnswer(numberAnswer(kind, number, entry.unitCode))
             },
+            onDone = input.onTypingFinished,
         )
     }
 

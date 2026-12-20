@@ -17,6 +17,25 @@ import org.grovealliance.questionnaire.QuestionKind
 internal sealed interface GroveTaskKind {
 
     /**
+     * Whether the answer is typed on a keyboard.
+     */
+    val isTyped: Boolean
+        get() = when (this) {
+            is FreeText -> true
+            is Numeric -> inputMode is Numeric.InputMode.NumberPad
+            else -> false
+        }
+
+    /**
+     * Whether picking [value] finishes the answer, with nothing left to add to it.
+     */
+    fun isCompletedBy(value: GroveAnswerValue): Boolean = when (this) {
+        YesNo, is DateTime -> true
+        is Choice -> !allowsMultipleSelection && (value as? GroveAnswerValue.Choice)?.other == null
+        else -> false
+    }
+
+    /**
      * A text to read, without an answer.
      */
     data class Instructional(val text: GroveLocalizedText) : GroveTaskKind

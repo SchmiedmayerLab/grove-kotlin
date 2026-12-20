@@ -37,6 +37,11 @@ internal sealed interface QuestionnaireAction {
     ) : QuestionnaireAction
 
     /**
+     * Finishes typing the answer to the task with [taskId] from the keyboard.
+     */
+    data class TypingFinished(val taskId: String) : QuestionnaireAction
+
+    /**
      * Shows [dialog] over the screen.
      */
     data class ShowDialog(val dialog: DialogComposableContent) : QuestionnaireAction

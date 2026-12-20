@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +36,8 @@ import org.grovealliance.ui.theme.TextStyles
 import org.grovealliance.ui.theme.ThemePreviews
 
 /**
- * A value picked from a menu of [items], shown in a pill beside an optional [label].
+ * A value picked from a menu of [items], shown in a pill beside an optional [label]. Opening the menu
+ * takes the focus off any field being typed in.
  *
  * @param value `null` while none is picked
  */
@@ -60,6 +62,7 @@ data class MenuRow(
     override fun Content(modifier: Modifier) {
         val picked by value.collectAsStateWithLifecycle()
         val entries by items.collectAsStateWithLifecycle()
+        val focusManager = LocalFocusManager.current
 
         QuestionRowLayout(modifier = modifier) {
             if (label != null) {
@@ -76,6 +79,7 @@ data class MenuRow(
                 text = (picked ?: placeholder).text(),
                 isPlaceholder = picked == null,
                 items = entries,
+                onOpen = { focusManager.clearFocus() },
             )
         }
     }

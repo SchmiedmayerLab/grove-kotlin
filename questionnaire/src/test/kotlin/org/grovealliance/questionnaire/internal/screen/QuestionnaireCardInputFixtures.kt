@@ -30,18 +30,22 @@ internal object QuestionnaireCardInputFixtures {
         evaluation: StateFlow<GroveQuestionnaireEvaluation> = MutableStateFlow(GroveQuestionnaireEvaluationFixtures.create()),
         continueAttempted: StateFlow<Boolean> = MutableStateFlow(false),
         entry: StateFlow<QuestionnaireEntry?> = MutableStateFlow(null),
+        hasNextField: StateFlow<Boolean> = MutableStateFlow(false),
         scope: CoroutineScope = CoroutineScope(UnconfinedTestDispatcher()),
         onAnswer: (GroveAnswerValue?) -> Unit = {},
         onEntry: (QuestionnaireEntry) -> Unit = {},
+        onTypingFinished: () -> Unit = {},
         showDialog: (DialogComposableContent) -> Unit = {},
     ): QuestionnaireCardInput = QuestionnaireCardInput(
         task = task,
         evaluation = evaluation,
         continueAttempted = continueAttempted,
         entry = entry,
+        hasNextField = hasNextField,
         scope = scope,
         onAnswer = onAnswer,
         onEntry = onEntry,
+        onTypingFinished = onTypingFinished,
         showDialog = showDialog,
     )
 }

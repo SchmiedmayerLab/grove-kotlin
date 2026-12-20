@@ -25,7 +25,7 @@ import org.grovealliance.questionnaire.QuestionnaireConfig
 import org.grovealliance.questionnaire.internal.model.GroveAnswerValue
 import org.grovealliance.questionnaire.internal.model.GroveQuestionnaire
 import org.grovealliance.questionnaire.internal.model.GroveQuestionnaireEvaluator
-import org.grovealliance.questionnaire.internal.model.GroveTaskKind
+import org.grovealliance.questionnaire.internal.model.GroveQuestionnaireTask
 import org.grovealliance.resources.Plurals
 import org.grovealliance.resources.Strings
 import org.grovealliance.ui.ActionSource
@@ -59,6 +59,7 @@ internal class QuestionnaireViewModel(
     private var session: QuestionnaireSession? = null
     private var page: QuestionnairePage? = null
     private var pageScope: CoroutineScope? = null
+    private var firstTypedTaskId: String? = null
     private var config: QuestionnaireConfig? = null
     private val questionnaireId: String = requireNotNull(savedStateHandle[KEY_QUESTIONNAIRE_ID]) {
         "The questionnaire screen needs the id of its questionnaire."
@@ -87,6 +88,7 @@ internal class QuestionnaireViewModel(
             QuestionnaireAction.Retry -> load()
             is QuestionnaireAction.Answered -> answer(taskId = action.taskId, value = action.value)
             is QuestionnaireAction.EntryChanged -> activeSession()?.entries?.update { it + (action.taskId to action.entry) }
+            is QuestionnaireAction.TypingFinished -> finishTyping(taskId = action.taskId)
             is QuestionnaireAction.ShowDialog -> if (activeSession() != null) scaffoldState.showDialog(dialog = action.dialog)
             QuestionnaireAction.Continue -> moveOn()
             QuestionnaireAction.Back -> goBack()
@@ -146,7 +148,11 @@ internal class QuestionnaireViewModel(
             announcementSink.push(
                 StringResource.quantity(Plurals.questionnaire_questions_need_answer, blocking.size, blocking.size),
             )
-            scrollTo(taskId = blocking.first().id, delayMillis = BLOCKING_SCROLL_DELAY_MILLIS)
+            val page = page
+            pageScope?.launch {
+                delay(BLOCKING_SCROLL_DELAY_MILLIS)
+                page?.scrollTo?.invoke(blocking.first().id)
+            }
             return
         }
         val next = evaluation.nextRenderedSection(session.section) ?: return submit(session)
@@ -196,17 +202,6 @@ internal class QuestionnaireViewModel(
 
     private fun activeSession(): QuestionnaireSession? = session?.takeUnless { it.isSubmitting.value }
 
-    private fun scrollTo(
-        taskId: String,
-        delayMillis: Long,
-    ) {
-        val page = page ?: return
-        pageScope?.launch {
-            delay(delayMillis)
-            page.scrollTo(taskId)
-        }
-    }
-
     private fun answer(
         taskId: String,
         value: GroveAnswerValue?,
@@ -217,22 +212,30 @@ internal class QuestionnaireViewModel(
         val evaluation = evaluator.evaluate(current.questionnaire, session.expressions, answers)
         session.evaluation.value = evaluation
         val task = current.questionnaire.task(taskId) ?: return
-        if (value != null && isSinglePick(task.kind, value)) {
-            session.section.tasks
-                .dropWhile { it.id != taskId }
-                .drop(1)
-                .firstOrNull(evaluation::renders)
-                ?.let { scrollTo(taskId = it.id, delayMillis = PICK_SCROLL_DELAY_MILLIS) }
+        val isFirstAnswer = !current.hasAnswer(task) && evaluation.hasAnswer(task)
+        if (task.kind.isTyped) {
+            if (isFirstAnswer) firstTypedTaskId = taskId
+            return
         }
+        firstTypedTaskId = null
+        if (isFirstAnswer && value != null && task.kind.isCompletedBy(value)) revealNext(session = session, task = task)
     }
 
-    private fun isSinglePick(
-        kind: GroveTaskKind,
-        value: GroveAnswerValue,
-    ): Boolean = when (kind) {
-        GroveTaskKind.YesNo -> true
-        is GroveTaskKind.Choice -> !kind.allowsMultipleSelection && (value as? GroveAnswerValue.Choice)?.other == null
-        else -> false
+    private fun finishTyping(taskId: String) {
+        val session = activeSession() ?: return
+        val task = session.section.tasks.firstOrNull { it.id == taskId } ?: return
+        if (firstTypedTaskId != taskId) return
+        firstTypedTaskId = null
+        revealNext(session = session, task = task)
+    }
+
+    private fun revealNext(
+        session: QuestionnaireSession,
+        task: GroveQuestionnaireTask,
+    ) {
+        val evaluation = session.evaluation.value
+        if (evaluation.isBlocking(task)) return
+        evaluation.nextUnansweredTask(section = session.section, taskId = task.id)?.let { page?.reveal?.invoke(it.id) }
     }
 
     private fun emptyState() = errorState(
@@ -273,6 +276,5 @@ internal class QuestionnaireViewModel(
         const val KEY_QUESTIONNAIRE_ID = "questionnaireId"
 
         private const val BLOCKING_SCROLL_DELAY_MILLIS = 350L
-        private const val PICK_SCROLL_DELAY_MILLIS = 200L
     }
 }

@@ -87,7 +87,7 @@ sealed interface ImageResource : ComposableContent {
 }
 
 @Composable
-fun ImageResource.tinted(tint: Color): ImageResource = remember(this) {
+fun ImageResource.tinted(tint: Color): ImageResource = remember(this, tint) {
     when (this) {
         is ImageResource.Vector -> copy(tint = { tint })
         is ImageResource.Drawable -> copy(tint = { tint })

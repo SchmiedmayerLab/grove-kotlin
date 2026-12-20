@@ -11,11 +11,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,19 +26,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import org.grovealliance.ui.theme.GroveTheme
 import org.grovealliance.ui.theme.Spacings
 import org.grovealliance.ui.theme.ThemePreviews
+import kotlin.time.Duration
 
 /**
  * The [sections] in one lazy list, in their given order, set apart from each other. Sections
- * adding no items take no space. The list scrolls on the [events] it receives.
+ * adding no items take no space. The list scrolls on the [events] it receives. Behind an app
+ * bar or a nav bar, its start and end rest clear of the bar. A list at its start stays there when
+ * items are added above; a scrolled one keeps its place.
  *
  * @param sections the sections, top to bottom
  * @param events requests to scroll the list, or `null` when nothing scrolls it from outside
@@ -75,6 +81,20 @@ data class GroveSectionList(
         data class ScrollToIndex(val index: Int) : Event
 
         /**
+         * Moves the list forward, [delay] after the request, until the section with [key] starts near
+         * its top with a part of what precedes it still in view, clearing the focus within the list.
+         * The list never moves back, and stays where it is when the section is fully in view or
+         * unknown. Dragging the list or requesting another scroll during the [delay] drops the
+         * request.
+         *
+         * @param key the key given to the section
+         */
+        data class RevealSection(
+            val key: String,
+            val delay: Duration,
+        ) : Event
+
+        /**
          * Scrolls back to the start of the list.
          */
         data object ScrollToTop : Event
@@ -93,8 +113,9 @@ data class GroveSectionList(
 
         var holdsFocus by remember { mutableStateOf(false) }
 
+        val focusManager = LocalFocusManager.current
+
         if (dismissesKeyboardOnDrag) {
-            val focusManager = LocalFocusManager.current
             LaunchedEffect(state) {
                 state.interactionSource.interactions
                     .filterIsInstance<DragInteraction.Start>()
@@ -106,19 +127,34 @@ data class GroveSectionList(
         events?.let { flow ->
             val scope = rememberCoroutineScope()
             val latest by rememberUpdatedState(this)
+            val peek = with(LocalDensity.current) { Spacings.large.roundToPx() }
+            var request by remember { mutableStateOf<Job?>(null) }
+            LaunchedEffect(state) {
+                state.interactionSource.interactions
+                    .filterIsInstance<DragInteraction.Start>()
+                    .collect { request?.cancel() }
+            }
             ConsumeEvents(eventFlow = flow) { event ->
-                scope.launch { latest.scroll(state = state, event = event) }
+                request?.cancel()
+                request = scope.launch {
+                    if (event is Event.RevealSection) {
+                        if (holdsFocus) focusManager.clearFocus()
+                        delay(event.delay)
+                    }
+                    latest.scroll(state = state, event = event, peek = peek)
+                }
             }
         }
 
+        DisposableEffect(itemKeys().firstOrNull()) {
+            if (state.isAtStart) state.requestScrollToItem(index = 0)
+            onDispose {}
+        }
+
         LazyColumn(
-            modifier = if (dismissesKeyboardOnDrag) {
-                modifier.onFocusChanged { holdsFocus = it.hasFocus }
-            } else {
-                modifier
-            },
+            modifier = modifier.onFocusChanged { holdsFocus = it.hasFocus },
             state = state,
-            contentPadding = PaddingValues(Spacings.medium),
+            contentPadding = GroveScreenInsets.listContentPadding(),
         ) {
             sectionItems.forEachIndexed { index, items ->
                 if (index > 0) {
@@ -134,6 +170,15 @@ data class GroveSectionList(
      */
     internal fun indexOf(key: String): Int? = itemKeys().indexOf(key).takeIf { it >= 0 }
 
+    /**
+     * The positions of the items of the section with [key] in the list, or `null` when it has none.
+     */
+    internal fun indicesOf(key: String): IntRange? {
+        val keys = sections.firstOrNull { it.key == key }?.itemKeys().orEmpty()
+        val first = keys.firstOrNull()?.let(::indexOf) ?: return null
+        return first until first + keys.size
+    }
+
     private fun itemKeys(): List<String> = buildList {
         sections.filterNot { it.isEmpty }.forEachIndexed { index, section ->
             if (index > 0) add(gapKey(section))
@@ -144,6 +189,7 @@ data class GroveSectionList(
     private suspend fun scroll(
         state: LazyListState,
         event: Event,
+        peek: Int,
     ) {
         // Lets an item added together with the request be laid out before looking for it.
         withFrameNanos { }
@@ -151,10 +197,29 @@ data class GroveSectionList(
         val target = when (event) {
             is Event.ScrollTo -> indexOf(event.key)
             is Event.ScrollToIndex -> event.index.coerceIn(0, lastIndex)
+            is Event.RevealSection -> return reveal(state = state, key = event.key, peek = peek)
             Event.ScrollToTop -> 0
             Event.ScrollToBottom -> lastIndex
         }
         target?.let { animateScroll(state = state, index = it) }
+    }
+
+    private suspend fun reveal(
+        state: LazyListState,
+        key: String,
+        peek: Int,
+    ) {
+        val items = indicesOf(key) ?: return
+        val layout = state.layoutInfo
+        val first = layout.visibleItemsInfo.firstOrNull { it.index == items.first }
+        val last = layout.visibleItemsInfo.firstOrNull { it.index == items.last }
+        val isPassed = items.first < state.firstVisibleItemIndex
+        val isFullyVisible = last != null && last.offset + last.size <= layout.viewportEndOffset - layout.afterContentPadding
+        when {
+            isPassed || isFullyVisible -> return
+            first == null -> state.animateScrollToItem(index = items.first, scrollOffset = -peek)
+            first.offset > peek -> animateScrollBy(state = state, distance = first.offset - peek)
+        }
     }
 
     private suspend fun animateScroll(
@@ -165,12 +230,22 @@ data class GroveSectionList(
         if (visible == null) {
             state.animateScrollToItem(index = index)
         } else {
-            state.animateScrollBy(
-                value = visible.offset.toFloat(),
-                animationSpec = tween(durationMillis = SCROLL_DURATION_MILLIS, easing = FastOutSlowInEasing),
-            )
+            animateScrollBy(state = state, distance = visible.offset)
         }
     }
+
+    private suspend fun animateScrollBy(
+        state: LazyListState,
+        distance: Int,
+    ) {
+        state.animateScrollBy(
+            value = distance.toFloat(),
+            animationSpec = tween(durationMillis = SCROLL_DURATION_MILLIS, easing = FastOutSlowInEasing),
+        )
+    }
+
+    private val LazyListState.isAtStart: Boolean
+        get() = firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0
 
     private fun gapKey(section: GroveSection): String = "${section.key}-gap"
 

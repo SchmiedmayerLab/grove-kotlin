@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,7 +31,8 @@ import org.grovealliance.ui.theme.TextStyles
 import org.grovealliance.ui.theme.ThemePreviews
 
 /**
- * A value chosen in a picker, shown in a pill beside an optional [label].
+ * A value chosen in a picker, shown in a pill beside an optional [label]. Opening the picker takes the
+ * focus off any field being typed in.
  *
  * @param value already formatted, `null` while none is chosen
  */
@@ -44,6 +46,7 @@ data class PickerRow(
     @Composable
     override fun Content(modifier: Modifier) {
         val chosen by value.collectAsStateWithLifecycle()
+        val focusManager = LocalFocusManager.current
 
         QuestionRowLayout(modifier = modifier) {
             if (label != null) {
@@ -59,7 +62,10 @@ data class PickerRow(
             ValueBadgeComposable(
                 text = (chosen ?: placeholder).text(),
                 isPlaceholder = chosen == null,
-                onClick = onClick,
+                onClick = {
+                    focusManager.clearFocus()
+                    onClick()
+                },
             )
         }
     }

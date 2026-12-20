@@ -14,10 +14,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.LocalContentColor
@@ -68,8 +73,10 @@ fun GroveScaffold(
 /**
  * The primary Grove scaffold composable that renders a full screen layout.
  *
- * Handles the app bar, toast notifications, bottom sheet, dialog, and overlay driven by [state],
- * while composing the main [content] and an optional full-bleed [backgroundContent] behind it.
+ * Handles the app bar, nav bar, toast notifications, bottom sheet, dialog, and overlay driven by [state],
+ * while composing the main [content] and an optional full-bleed [backgroundContent] behind it. With a
+ * nav bar, the content reaches the bottom of the screen and is drawn behind the bar, whose height it
+ * reads from [GroveScreenInsets].
  *
  * Example:
  * ```kotlin
@@ -115,7 +122,8 @@ fun GroveScaffold(
 ) {
     val widgets by state.widgets.collectAsStateWithLifecycle()
     val appBar = widgets.appBar
-    if (appBar == null) {
+    val navBar = widgets.navBar
+    if (appBar == null && navBar == null) {
         CompositionLocalProvider(LocalContentColor provides Colors.onBackground) {
             Box(
                 modifier = Modifier
@@ -133,28 +141,56 @@ fun GroveScaffold(
         }
     } else {
         Scaffold(
-            topBar = { appBar.Content() }
+            topBar = { appBar?.Content() },
+            bottomBar = { navBar?.Content() },
         ) { contentPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                backgroundContent()
+            val outerInsets = GroveScreenInsets.current
+            val insets = ScreenInsets(
+                appBar = when {
+                    appBar == null -> outerInsets.appBar
+                    widgets.ignoreAppBarPadding -> GroveAppBarDefaults.expandedHeight
+                    else -> 0.dp
+                },
+                navBar = if (navBar == null) outerInsets.navBar else contentPadding.calculateBottomPadding(),
+            )
+            CompositionLocalProvider(LocalScreenInsets provides insets) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .systemBarsPadding()
-                        .consumeWindowInsets(contentPadding)
-                        .padding(top = if (widgets.ignoreAppBarPadding) 0.dp else GroveAppBarDefaults.expandedHeight),
-                    content = content,
-                )
+                ) {
+                    backgroundContent()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (navBar == null) {
+                                    Modifier
+                                        .systemBarsPadding()
+                                        .consumeWindowInsets(contentPadding)
+                                } else {
+                                    Modifier.behindNavBar()
+                                },
+                            )
+                            .padding(
+                                top = if (appBar == null || widgets.ignoreAppBarPadding) {
+                                    0.dp
+                                } else {
+                                    GroveAppBarDefaults.expandedHeight
+                                },
+                            ),
+                        content = content,
+                    )
+                }
             }
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         val localToast = rememberLocalToast(toast = widgets.toast)
-        CompositionLocalProvider(LocalBottomSheetCoveringContent provides localToast.toast) {
+        CompositionLocalProvider(
+            LocalBottomSheetCoveringContent provides localToast.toast,
+            LocalScreenInsets provides ScreenInsets.Zero,
+        ) {
             widgets.bottomSheet?.Sheet(Modifier.systemBarsPadding())
             AnimatedVisibility(
                 modifier = Modifier.align(Alignment.TopStart),
@@ -171,10 +207,17 @@ fun GroveScaffold(
                 localToast.toast?.Content()
             }
         }
-        widgets.dialog?.Dialog(Modifier)
+        CompositionLocalProvider(LocalScreenInsets provides ScreenInsets.Zero) {
+            widgets.dialog?.Dialog(Modifier)
+        }
         widgets.overlay?.Content(Modifier.fillMaxSize())
     }
 }
+
+@Composable
+private fun Modifier.behindNavBar(): Modifier = this
+    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+    .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Bottom))
 
 /**
  * Convenience overload of [GroveScaffold] for static use-cases,
@@ -187,11 +230,16 @@ fun GroveScaffold(
 fun StaticGroveScaffold(
     appBar: GroveAppBar? = null,
     ignoreAppBarPadding: Boolean = false,
+    navBar: GroveNavBar? = null,
     backgroundContent: @Composable BoxScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
     GroveScaffold(
-        state = rememberMutableGroveScaffoldState(appBar = appBar, ignoreAppBarPadding = ignoreAppBarPadding),
+        state = rememberMutableGroveScaffoldState(
+            appBar = appBar,
+            ignoreAppBarPadding = ignoreAppBarPadding,
+            navBar = navBar,
+        ),
         backgroundContent = backgroundContent,
         content = content,
     )
@@ -218,14 +266,17 @@ interface GroveScaffoldState {
          *
          * @param appBar Optional app bar to display.
          * @param ignoreAppBarPadding When `true`, content is not offset below the app bar.
+         * @param navBar Optional nav bar to display.
          * @param toast Optional initial toast to display.
          * @param bottomSheet Optional initial bottom sheet to display.
          * @param dialog Optional initial dialog to display.
          * @param overlay Optional initial overlay to display.
          */
+        @Suppress("detekt:LongParameterList")
         operator fun invoke(
             appBar: GroveAppBar? = null,
             ignoreAppBarPadding: Boolean = false,
+            navBar: GroveNavBar? = null,
             toast: GroveToast? = null,
             bottomSheet: BottomSheetComposableContent? = null,
             dialog: DialogComposableContent? = null,
@@ -235,6 +286,7 @@ interface GroveScaffoldState {
                 GroveScaffoldWidgets(
                     appBar = appBar,
                     ignoreAppBarPadding = ignoreAppBarPadding,
+                    navBar = navBar,
                     toast = toast,
                     bottomSheet = bottomSheet,
                     dialog = dialog,
@@ -266,6 +318,11 @@ interface MutableGroveScaffoldState : GroveScaffoldState {
 
     /** Sets the app bar to display, or `null` to hide it. */
     fun setAppBar(appBar: GroveAppBar?)
+
+    /**
+     * Sets the nav bar to display, or `null` to hide it.
+     */
+    fun setNavBar(navBar: GroveNavBar?)
 
     /** Presents [sheet] as a modal bottom sheet, replacing any currently shown sheet. */
     fun showBottomSheet(sheet: BottomSheetComposableContent)
@@ -335,15 +392,18 @@ interface MutableGroveScaffoldState : GroveScaffoldState {
          * @param coroutinesLauncher The launcher used to schedule auto-dismissible toasts.
          * @param appBar Optional initial app bar configuration.
          * @param ignoreAppBarPadding Initial value for the app bar padding flag.
+         * @param navBar Optional initial nav bar.
          */
         operator fun invoke(
             coroutinesLauncher: CoroutinesLauncher,
             appBar: GroveAppBar? = null,
             ignoreAppBarPadding: Boolean = false,
+            navBar: GroveNavBar? = null,
         ): MutableGroveScaffoldState = MutableGroveScaffoldStateImpl(
             coroutinesLauncher = coroutinesLauncher,
             appBar = appBar,
             ignoreAppBarPadding = ignoreAppBarPadding,
+            navBar = navBar,
         )
     }
 }
@@ -370,20 +430,23 @@ fun MutableGroveScaffoldState.showErrorToast(
  *
  * @param appBar Optional initial app bar configuration.
  * @param ignoreAppBarPadding Initial value for the app bar padding flag.
+ * @param navBar Optional initial nav bar.
  */
 fun ViewModel.mutableScaffoldState(
     appBar: GroveAppBar? = null,
     ignoreAppBarPadding: Boolean = false,
+    navBar: GroveNavBar? = null,
 ): MutableGroveScaffoldState = MutableGroveScaffoldState(
     coroutinesLauncher = coroutinesLauncher,
     appBar = appBar,
     ignoreAppBarPadding = ignoreAppBarPadding,
+    navBar = navBar,
 )
 
 /**
  * Creates and remembers a [MutableGroveScaffoldState] scoped to the current composition.
  *
- * The state is re-created whenever [appBar] or [ignoreAppBarPadding] changes. The underlying
+ * The state is re-created whenever [appBar], [ignoreAppBarPadding] or [navBar] changes. The underlying
  * coroutine scope (and therefore any pending auto-dismiss toast timers) is canceled automatically
  * when the composition leaves the tree.
  *
@@ -392,19 +455,22 @@ fun ViewModel.mutableScaffoldState(
  *
  * @param appBar Optional initial app bar configuration.
  * @param ignoreAppBarPadding When `true`, content is not offset below the app bar. Defaults to `false`.
+ * @param navBar Optional initial nav bar.
  * @return A remembered [MutableGroveScaffoldState] tied to the current composition's lifecycle.
  */
 @Composable
 fun rememberMutableGroveScaffoldState(
     appBar: GroveAppBar? = null,
     ignoreAppBarPadding: Boolean = false,
+    navBar: GroveNavBar? = null,
 ): MutableGroveScaffoldState {
     val coroutinesLauncher = rememberCoroutinesLauncher()
-    return remember(coroutinesLauncher, appBar, ignoreAppBarPadding) {
+    return remember(coroutinesLauncher, appBar, ignoreAppBarPadding, navBar) {
         MutableGroveScaffoldState(
             coroutinesLauncher = coroutinesLauncher,
             appBar = appBar,
             ignoreAppBarPadding = ignoreAppBarPadding,
+            navBar = navBar,
         )
     }
 }
@@ -417,6 +483,7 @@ fun rememberMutableGroveScaffoldState(
  *
  * @property appBar The app bar to display, or `null` if none.
  * @property ignoreAppBarPadding When `true`, [content][GroveScaffold] is not offset below the app bar.
+ * @property navBar The nav bar to display, or `null` if none.
  * @property toast The toast currently being shown, or `null` if none.
  * @property bottomSheet The bottom sheet currently being shown, or `null` if none.
  * @property dialog The dialog currently being shown, or `null` if none.
@@ -425,6 +492,7 @@ fun rememberMutableGroveScaffoldState(
 data class GroveScaffoldWidgets(
     val appBar: GroveAppBar?,
     val ignoreAppBarPadding: Boolean,
+    val navBar: GroveNavBar?,
     val toast: GroveToast?,
     val bottomSheet: BottomSheetComposableContent?,
     val dialog: DialogComposableContent?,
@@ -435,6 +503,7 @@ private class MutableGroveScaffoldStateImpl(
     private val coroutinesLauncher: CoroutinesLauncher,
     appBar: GroveAppBar?,
     ignoreAppBarPadding: Boolean,
+    navBar: GroveNavBar?,
 ) : MutableGroveScaffoldState {
     private val sheetEventSink = EventSink<BottomSheetEvent>()
     private val sheetEventSource = sheetEventSink.source()
@@ -451,6 +520,7 @@ private class MutableGroveScaffoldStateImpl(
         GroveScaffoldWidgets(
             appBar = appBar,
             ignoreAppBarPadding = ignoreAppBarPadding,
+            navBar = navBar,
             toast = null,
             bottomSheet = null,
             dialog = null,
@@ -461,6 +531,10 @@ private class MutableGroveScaffoldStateImpl(
 
     override fun setAppBar(appBar: GroveAppBar?) {
         _widgets.update { it.copy(appBar = appBar) }
+    }
+
+    override fun setNavBar(navBar: GroveNavBar?) {
+        _widgets.update { it.copy(navBar = navBar) }
     }
 
     override fun hideToast() {

@@ -37,6 +37,7 @@ internal fun AnswerMenu(
     text: String,
     isPlaceholder: Boolean,
     items: List<MenuRow.Item>,
+    onOpen: () -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -45,7 +46,10 @@ internal fun AnswerMenu(
             text = text,
             isPlaceholder = isPlaceholder,
             icon = ImageResource(Icons.Filled.UnfoldMore),
-            onClick = { expanded = true },
+            onClick = {
+                onOpen()
+                expanded = true
+            },
         )
         DropdownMenu(
             expanded = expanded,

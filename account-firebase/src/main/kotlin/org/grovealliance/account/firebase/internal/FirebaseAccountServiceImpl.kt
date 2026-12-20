@@ -16,6 +16,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.userProfileChangeRequest
@@ -145,10 +146,7 @@ internal class FirebaseAccountServiceImpl(
         currentFirebaseUser
             ?.getIdToken(true)
             ?.addOnFailureListener { throwable ->
-                val error = FirebaseAccountError.from(throwable)
-                if (error !is FirebaseAccountError.NetworkError) {
-                    account.removeUserDetails()
-                }
+                if (throwable is FirebaseAuthInvalidUserException) account.removeUserDetails()
             }
     }
 

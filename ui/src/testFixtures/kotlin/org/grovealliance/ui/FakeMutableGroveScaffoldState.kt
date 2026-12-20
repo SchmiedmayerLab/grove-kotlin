@@ -22,6 +22,7 @@ class FakeMutableGroveScaffoldState : MutableGroveScaffoldState {
         GroveScaffoldWidgets(
             appBar = null,
             ignoreAppBarPadding = false,
+            navBar = null,
             toast = null,
             bottomSheet = null,
             dialog = null,
@@ -43,6 +44,10 @@ class FakeMutableGroveScaffoldState : MutableGroveScaffoldState {
 
     override fun setAppBar(appBar: GroveAppBar?) {
         _widgets.value = _widgets.value.copy(appBar = appBar)
+    }
+
+    override fun setNavBar(navBar: GroveNavBar?) {
+        _widgets.value = _widgets.value.copy(navBar = navBar)
     }
 
     override fun showBottomSheet(sheet: BottomSheetComposableContent) = Unit
