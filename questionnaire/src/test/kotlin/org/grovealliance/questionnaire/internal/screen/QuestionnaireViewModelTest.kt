@@ -52,11 +52,13 @@ import org.grovealliance.ui.GroveSectionList
 import org.grovealliance.ui.StringResource
 import org.grovealliance.ui.consumeAll
 import org.grovealliance.ui.getDialog
+import org.grovealliance.ui.questionnaire.InputFieldRow
 import org.grovealliance.ui.questionnaire.OptionRow
 import org.grovealliance.ui.questionnaire.QuestionCard
 import org.grovealliance.ui.questionnaire.QuestionnaireExitDialog
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuestionnaireViewModelTest {
@@ -124,35 +126,116 @@ class QuestionnaireViewModelTest {
     }
 
     @Test
-    fun `picking yes or no scrolls to the next question shown`() = runTest(dispatcher) {
+    fun `a first pick reveals the follow-up question it brings up`() = runTest(dispatcher) {
         // given
         configure()
 
         // when
         pick(taskId = "smokes", yes = true)
-        val beforeDelay = scrollEvents()
-        advanceTimeBy(PICK_SCROLL_DELAY_MILLIS + 1)
 
         // then
-        assertThat(beforeDelay).isEmpty()
-        assertThat(scrollEvents()).containsExactly(GroveSectionList.Event.ScrollTo(key = "daily-daily"))
+        assertThat(scrollEvents()).containsExactly(reveal(taskId = "daily"))
     }
 
     @Test
-    fun `taking an answer back does not scroll`() = runTest(dispatcher) {
+    fun `a first pick passes over answered questions and texts to read`() = runTest(dispatcher) {
         // given
-        configure()
-        pick(taskId = "smokes", yes = true)
-        advanceTimeBy(PICK_SCROLL_DELAY_MILLIS + 1)
+        configure(
+            questionnaire = pageOf(
+                question(linkId = "first"),
+                QuestionnaireItemFixtures.create(linkId = "note", type = QuestionnaireItemType.Display, text = "note"),
+                question(linkId = "second"),
+                question(linkId = "third"),
+            ),
+        )
+        pick(taskId = "second", yes = true)
         scrollEvents()
 
         // when
-        pick(taskId = "smokes", yes = true)
-        advanceTimeBy(PICK_SCROLL_DELAY_MILLIS + 1)
+        pick(taskId = "first", yes = true)
 
         // then
-        assertThat(isPicked(taskId = "smokes", yes = true)).isFalse()
+        assertThat(scrollEvents()).containsExactly(reveal(taskId = "third"))
+    }
+
+    @Test
+    fun `answering the last open question below does not scroll`() = runTest(dispatcher) {
+        // given
+        configure()
+
+        // when
+        pick(taskId = "sleeps", yes = true)
+
+        // then
         assertThat(scrollEvents()).isEmpty()
+    }
+
+    @Test
+    fun `changing or taking back an answer does not scroll`() = runTest(dispatcher) {
+        // given
+        configure()
+        pick(taskId = "smokes", yes = true)
+        scrollEvents()
+
+        // when
+        pick(taskId = "smokes", yes = false)
+        pick(taskId = "smokes", yes = false)
+
+        // then
+        assertThat(isPicked(taskId = "smokes", yes = false)).isFalse()
+        assertThat(scrollEvents()).isEmpty()
+    }
+
+    @Test
+    fun `a typed answer reveals the next question only once typing is finished`() = runTest(dispatcher) {
+        // given
+        configure(questionnaire = pageOf(typed(linkId = "weight"), question(linkId = "happy")))
+        val field = card(taskId = "weight").rows.single() as InputFieldRow
+
+        // when
+        field.onValueChange("7")
+        field.onValueChange("70")
+        val whileTyping = scrollEvents()
+        field.onDone()
+        val finished = scrollEvents()
+        field.onValueChange("71")
+        field.onDone()
+
+        // then
+        assertThat(whileTyping).isEmpty()
+        assertThat(finished).containsExactly(reveal(taskId = "happy"))
+        assertThat(scrollEvents()).isEmpty()
+    }
+
+    @Test
+    fun `finishing typing without an accepted answer does not scroll`() = runTest(dispatcher) {
+        // given
+        configure(questionnaire = pageOf(typed(linkId = "weight"), question(linkId = "happy")))
+        val field = card(taskId = "weight").rows.single() as InputFieldRow
+
+        // when
+        field.onValueChange("-")
+        field.onDone()
+
+        // then
+        assertThat(scrollEvents()).isEmpty()
+    }
+
+    @Test
+    fun `a field offers the next one while a typed question follows`() = runTest(dispatcher) {
+        // when
+        configure(
+            questionnaire = pageOf(
+                typed(linkId = "systolic"),
+                question(linkId = "smokes"),
+                typed(linkId = "diastolic"),
+                question(linkId = "happy"),
+            ),
+        )
+
+        // then
+        val fields = listOf("systolic", "diastolic").map { card(taskId = it).rows.single() as InputFieldRow }
+        assertThat(fields.map { it.hasNextField.value }).containsExactly(true, false).inOrder()
     }
 
     @Test
@@ -478,6 +561,20 @@ class QuestionnaireViewModelTest {
         required: Boolean = false,
     ) = QuestionnaireItemFixtures.create(linkId = linkId, text = linkId, required = required)
 
+    private fun typed(linkId: String) = QuestionnaireItemFixtures.create(
+        linkId = linkId,
+        type = QuestionnaireItemType.Decimal,
+        text = linkId,
+    )
+
+    private fun pageOf(vararg items: Questionnaire.Item): Questionnaire =
+        QuestionnaireFixtures.create(items = listOf(group(linkId = "page", items = items.toList())))
+
+    private fun reveal(taskId: String) = GroveSectionList.Event.RevealSection(
+        key = taskId,
+        delay = 300.milliseconds,
+    )
+
     private fun configure(
         questionnaire: Questionnaire = this.questionnaire,
         onSubmit: suspend (QuestionnaireResponse) -> Result<Unit> = { submitted += it; Result.success(Unit) },
@@ -530,7 +627,6 @@ class QuestionnaireViewModelTest {
 
     private companion object {
         const val QUESTIONNAIRE_ID = "habits"
-        const val PICK_SCROLL_DELAY_MILLIS = 200L
         const val BLOCKING_SCROLL_DELAY_MILLIS = 350L
     }
 

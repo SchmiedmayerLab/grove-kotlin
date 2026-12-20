@@ -10,6 +10,7 @@ package org.grovealliance.ui.questionnaire
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,13 +35,18 @@ import org.grovealliance.ui.theme.ThemePreviews
 
 /**
  * A single-line input field with an optional trailing [suffix].
+ *
+ * @param hasNextField whether the keyboard offers to move on to a later field instead of finishing
+ * @param onDone called when typing is finished from the keyboard, which closes it
  */
 data class InputFieldRow(
     val value: StateFlow<String>,
     val placeholder: StringResource,
     val suffix: Suffix?,
     val keyboardType: KeyboardType,
+    val hasNextField: StateFlow<Boolean>,
     val onValueChange: (String) -> Unit,
+    val onDone: () -> Unit,
 ) : QuestionRow {
 
     /**
@@ -64,6 +70,7 @@ data class InputFieldRow(
     @Composable
     override fun Content(modifier: Modifier) {
         val text by value.collectAsStateWithLifecycle()
+        val hasNext by hasNextField.collectAsStateWithLifecycle()
 
         QuestionRowLayout(modifier = modifier) {
             GroveInputFieldComposable(
@@ -73,8 +80,14 @@ data class InputFieldRow(
                 showBorder = false,
                 containerColor = Colors.transparent,
                 keyboardType = keyboardType,
-                imeAction = ImeAction.Done,
+                imeAction = if (hasNext) ImeAction.Next else ImeAction.Done,
                 contentPaddingValues = PaddingValues(Spacings.zero),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        defaultKeyboardAction(ImeAction.Done)
+                        onDone()
+                    },
+                ),
                 onValueChanged = onValueChange,
             )
             when (suffix) {
@@ -107,7 +120,9 @@ private class InputFieldRowPreviewProvider : PreviewParameterProvider<InputField
         placeholder = StringResource("60 – 250"),
         suffix = InputFieldRow.Suffix.Label(StringResource("mmHg")),
         keyboardType = KeyboardType.Decimal,
+        hasNextField = MutableStateFlow(false),
         onValueChange = {},
+        onDone = {},
     )
 
     override val values = sequenceOf(

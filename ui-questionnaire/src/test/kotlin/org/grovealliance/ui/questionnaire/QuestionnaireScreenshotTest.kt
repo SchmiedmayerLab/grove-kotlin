@@ -211,7 +211,9 @@ class QuestionnaireScreenshotTest : ScreenshotTest() {
                 placeholder = StringResource("Your answer"),
                 suffix = null,
                 keyboardType = KeyboardType.Text,
+                hasNextField = MutableStateFlow(false),
                 onValueChange = {},
+                onDone = {},
             ),
         )
     }
@@ -227,7 +229,9 @@ class QuestionnaireScreenshotTest : ScreenshotTest() {
                     items = MutableStateFlow(menuItems("mmol/L", "mg/dL", selected = "mmol/L")),
                 ),
                 keyboardType = KeyboardType.Decimal,
+                hasNextField = MutableStateFlow(false),
                 onValueChange = {},
+                onDone = {},
             ),
         )
     }
@@ -764,7 +768,9 @@ private fun numberField(
     placeholder = StringResource(placeholder),
     suffix = InputFieldRow.Suffix.Label(StringResource(suffix)),
     keyboardType = KeyboardType.Decimal,
+    hasNextField = MutableStateFlow(false),
     onValueChange = {},
+    onDone = {},
 )
 
 private fun textArea(value: String) = TextAreaRow(

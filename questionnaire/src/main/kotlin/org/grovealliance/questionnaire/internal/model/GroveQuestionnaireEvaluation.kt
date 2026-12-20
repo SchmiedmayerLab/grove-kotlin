@@ -84,6 +84,18 @@ internal data class GroveQuestionnaireEvaluation(
     ): List<GroveQuestionnaireTask> = section.tasks.filter(::isBlocking)
 
     /**
+     * The first question of [section] after the task with [taskId] that is shown and still waits for
+     * the participant's answer, or `null` when none does.
+     */
+    fun nextUnansweredTask(
+        section: GroveQuestionnaire.Section,
+        taskId: String,
+    ): GroveQuestionnaireTask? = section.tasks
+        .dropWhile { it.id != taskId }
+        .drop(1)
+        .firstOrNull { renders(it) && !hasAnswer(it) && !it.isReadOnly && it.calculatedExpression == null }
+
+    /**
      * Whether nothing in [section] keeps the participant from moving on.
      */
     fun isComplete(section: GroveQuestionnaire.Section): Boolean = blockingTasks(section).isEmpty()

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -94,6 +96,7 @@ fun GroveInputFieldComposable(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Default,
     textAlign: TextAlign = TextAlign.Start,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     onValueChanged: (String) -> Unit,
 ) {
     var isContentVisible by remember { mutableStateOf(false) }
@@ -124,6 +127,8 @@ fun GroveInputFieldComposable(
                 keyboardType = resolvedKeyboardType,
                 imeAction = imeAction,
             ),
+            keyboardActions = keyboardActions,
+            cursorBrush = SolidColor(Colors.primary),
             visualTransformation = visualTransformation,
             modifier = Modifier
                 .fillMaxWidth()

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -49,7 +50,11 @@ data class QuestionnairePageLayout(
     override fun Content(modifier: Modifier) {
         val sections by sections.collectAsStateWithLifecycle()
 
-        Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .imePadding(),
+        ) {
             sections.Content(
                 modifier = Modifier
                     .weight(1f)
@@ -147,7 +152,9 @@ private class QuestionnairePageLayoutPreviewProvider : PreviewParameterProvider<
                                     placeholder = StringResource("Enter a number"),
                                     suffix = InputFieldRow.Suffix.Label(StringResource("min")),
                                     keyboardType = KeyboardType.Decimal,
+                                    hasNextField = MutableStateFlow(false),
                                     onValueChange = {},
+                                    onDone = {},
                                 ),
                             ),
                             footer = null,

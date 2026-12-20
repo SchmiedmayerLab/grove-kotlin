@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
 import org.grovealliance.ui.GroveAppBar
 
 /**
- * A questionnaire page: its [layout], [appBar], and [scrollTo] bringing a task's card to the top.
+ * A questionnaire page: its [layout], [appBar], [scrollTo] bringing a task's card to the top, and
+ * [reveal] moving the page forward to a task's card unless the participant already sees or passed it.
  */
 internal data class QuestionnairePage(
     val layout: QuestionnaireAnsweringLayout,
     val appBar: StateFlow<GroveAppBar>,
     val scrollTo: (taskId: String) -> Unit,
+    val reveal: (taskId: String) -> Unit,
 )

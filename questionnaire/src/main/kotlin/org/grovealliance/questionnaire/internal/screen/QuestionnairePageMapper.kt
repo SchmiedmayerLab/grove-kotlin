@@ -35,6 +35,7 @@ import org.grovealliance.ui.questionnaire.QuestionCard
 import org.grovealliance.ui.questionnaire.QuestionnaireExitDialog
 import org.grovealliance.ui.questionnaire.QuestionnairePageLayout
 import org.grovealliance.ui.questionnaire.QuestionnaireProgressLine
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Maps a questionnaire section to the page showing it.
@@ -80,9 +81,11 @@ internal class QuestionnairePageMapperImpl(
                     entry = input.entries
                         .map { it[task.id] }
                         .stateIn(input.scope, SharingStarted.Eagerly, input.entries.value[task.id]),
+                    hasNextField = input.follow { hasNextField(input, it, task) },
                     scope = input.scope,
                     onAnswer = { input.actionSink.push(QuestionnaireAction.Answered(taskId = task.id, value = it)) },
                     onEntry = { input.actionSink.push(QuestionnaireAction.EntryChanged(taskId = task.id, entry = it)) },
+                    onTypingFinished = { input.actionSink.push(QuestionnaireAction.TypingFinished(taskId = task.id)) },
                     showDialog = { input.actionSink.push(QuestionnaireAction.ShowDialog(dialog = it)) },
                 ),
             )
@@ -123,6 +126,7 @@ internal class QuestionnairePageMapperImpl(
                 appBar(input, pageTitle(input, input.evaluation.value, language), input.isSubmitting.value),
             ),
             scrollTo = { taskId -> scrollKey(sections.value, taskId)?.let { listEvents.push(GroveSectionList.Event.ScrollTo(key = it)) } },
+            reveal = { taskId -> listEvents.push(GroveSectionList.Event.RevealSection(key = taskId, delay = REVEAL_DELAY)) },
         )
     }
 
@@ -168,6 +172,15 @@ internal class QuestionnairePageMapperImpl(
         input: QuestionnairePageInput,
         evaluation: GroveQuestionnaireEvaluation,
     ): List<GroveQuestionnaireTask> = input.section.tasks.filter(evaluation::renders)
+
+    private fun hasNextField(
+        input: QuestionnairePageInput,
+        evaluation: GroveQuestionnaireEvaluation,
+        task: GroveQuestionnaireTask,
+    ): Boolean = shownTasks(input, evaluation)
+        .dropWhile { it.id != task.id }
+        .drop(1)
+        .any { it.kind.isTyped }
 
     private fun sectionList(
         input: QuestionnairePageInput,
@@ -244,4 +257,11 @@ internal class QuestionnairePageMapperImpl(
     private fun <T> QuestionnairePageInput.follow(transform: (GroveQuestionnaireEvaluation) -> T): StateFlow<T> = evaluation
         .map(transform)
         .stateIn(scope, SharingStarted.Eagerly, transform(evaluation.value))
+
+    private companion object {
+        /**
+         * Leaves the answer just given on screen long enough to be seen.
+         */
+        val REVEAL_DELAY = 300.milliseconds
+    }
 }

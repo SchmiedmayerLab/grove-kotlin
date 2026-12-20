@@ -7,6 +7,7 @@
 
 package org.grovealliance.account.firebase
 
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthException
 import org.grovealliance.account.LocalizedAccountError
 import org.grovealliance.resources.Strings
@@ -97,22 +98,25 @@ sealed class FirebaseAccountError : Exception(), LocalizedAccountError {
         /**
          * Maps a generic [Throwable] to a specific [FirebaseAccountError] based on its type and properties.
          */
-        fun from(throwable: Throwable): FirebaseAccountError {
-            if (throwable is FirebaseAccountError) return throwable
-            val firebaseException = throwable as? FirebaseAuthException ?: return Unknown(throwable)
-            return when (firebaseException.errorCode) {
-                "ERROR_INVALID_CREDENTIAL",
-                "ERROR_WRONG_PASSWORD",
-                "ERROR_INVALID_EMAIL",
-                -> InvalidCredentials()
+        fun from(throwable: Throwable): FirebaseAccountError = when (throwable) {
+            is FirebaseAccountError -> throwable
+            is FirebaseNetworkException -> NetworkError()
+            is FirebaseAuthException -> from(exception = throwable)
+            else -> Unknown(throwable)
+        }
 
-                "ERROR_WEAK_PASSWORD" -> WeakPassword()
-                "ERROR_EMAIL_ALREADY_IN_USE" -> EmailAlreadyInUse()
-                "ERROR_USER_NOT_FOUND" -> UserNotFound()
-                "ERROR_REQUIRES_RECENT_LOGIN" -> RequiresRecentLogin()
-                "ERROR_NETWORK_REQUEST_FAILED" -> NetworkError()
-                else -> Unknown(throwable)
-            }
+        private fun from(exception: FirebaseAuthException): FirebaseAccountError = when (exception.errorCode) {
+            "ERROR_INVALID_CREDENTIAL",
+            "ERROR_WRONG_PASSWORD",
+            "ERROR_INVALID_EMAIL",
+            -> InvalidCredentials()
+
+            "ERROR_WEAK_PASSWORD" -> WeakPassword()
+            "ERROR_EMAIL_ALREADY_IN_USE" -> EmailAlreadyInUse()
+            "ERROR_USER_NOT_FOUND" -> UserNotFound()
+            "ERROR_REQUIRES_RECENT_LOGIN" -> RequiresRecentLogin()
+            "ERROR_NETWORK_REQUEST_FAILED" -> NetworkError()
+            else -> Unknown(exception)
         }
     }
 }

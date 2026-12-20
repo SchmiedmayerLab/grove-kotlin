@@ -22,8 +22,10 @@ import org.grovealliance.ui.DialogComposableContent
  * What a question card is made from.
  *
  * @param entry what was typed or picked on the card, `null` before anything was
+ * @param hasNextField whether a typed question follows on the page
  * @param onAnswer called with the new answer, `null` when it is taken back
  * @param onEntry called with what is now typed or picked on the card
+ * @param onTypingFinished called when typing is finished from the keyboard
  * @param showDialog shows a dialog over the screen
  */
 internal data class QuestionnaireCardInput(
@@ -31,9 +33,11 @@ internal data class QuestionnaireCardInput(
     val evaluation: StateFlow<GroveQuestionnaireEvaluation>,
     val continueAttempted: StateFlow<Boolean>,
     val entry: StateFlow<QuestionnaireEntry?>,
+    val hasNextField: StateFlow<Boolean>,
     val scope: CoroutineScope,
     val onAnswer: (GroveAnswerValue?) -> Unit,
     val onEntry: (QuestionnaireEntry) -> Unit,
+    val onTypingFinished: () -> Unit,
     val showDialog: (DialogComposableContent) -> Unit,
 ) {
 
